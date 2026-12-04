@@ -1,6 +1,5 @@
 {
   "used_titles": [
-    "From Strawberries to Vows 🍓💍 #Shorts #manhwa #lovestory",
     "Unbroken Bond 🎀 #Shorts #manhwa #lovestory",
     "Defeating My Rival 💔⚔️ #Shorts #manhwa #lovestory",
     "Five Years To Love You 📚💘 #Shorts #manhwa #lovestory",
@@ -24,7 +23,8 @@
     "The Signature We Erased 📄❌❤️ #Shorts #manhwa #lovestory",
     "The Lie In The Aroma ☕💔 #Shorts #manhwa #lovestory",
     "Five Years To Cherish You 💔⏳ #Shorts #manhwa #lovestory",
-    "He Broke The Code For Her 💔🎆 #Shorts #manhwa #lovestory"
+    "He Broke The Code For Her 💔🎆 #Shorts #manhwa #lovestory",
+    "The Red Ribbon Still Ties Us 🙉❤️ #Shorts #manhwa #lovestory"
   ],
   "used_archetypes": [
     "Secret Identity Crush: Academic rivals by day who don't realize they are anonymous late-night texting confidants",
@@ -50,18 +50,6 @@
     "Contract Marriage to Real Devotion: Married on paper with a rule to never fall in love; when she hands him divorce papers thinking he loves someone else, he tears them up in the rain"
   ],
   "used_dialogues": [
-    "Then stop pretending you hate coffee.",
-    "I stopped hating it long ago.",
-    "Only if you promise to stay.",
-    "I have nowhere else to be.",
-    "Did you drop your notebook here?",
-    "Why does his voice sound so different?",
-    "I remember you from a future visit.",
-    "Is he joking or is this real?",
-    "I will never let you down now.",
-    "Please do not make it awkward.",
-    "Stop ignoring me, I am here!",
-    "Why is he acting so desperate today?",
     "Every moment with you is precious.",
     "You are being very strange lately.",
     "I love you, more than yesterday.",
@@ -79,25 +67,38 @@
     "I am here, Bora!",
     "He finally sees the real me.",
     "Stay close. I am not leaving.",
-    "Maybe he stays for me now."
+    "Maybe he stays for me now.",
+    "Excuse me, you are blocking the way.",
+    "That voice... it sounds exactly like him.",
+    "Sorry, I am just getting lost.",
+    "Wait... Yuna? Is that you?",
+    "I thought you moved away forever.",
+    "He still wears that red ribbon... why?",
+    "We are just strangers now, Taemin.",
+    "Let's walk together to the cafe.",
+    "I never once took this off.",
+    "You kept it? Why keep it?",
+    "Because you promised to return for it!",
+    "I was scared to face your anger!"
   ],
   "total_videos": 21,
   "used_plots": [
-    "Time-leap romance where a regretful husband wakes up five years earlier in university to cherish his wife from day one",
     "Separated childhood friends reunite in college when she recognizes the red ribbon still tied on his wrist",
     "Cold university student council president hides his feelings until jealousy makes him confess in the rain",
     "Uncherished fiancée left in the rain on her birthday is rescued and treasured by her fiancé's older brother",
     "Contract marriage couple with a strict no-love rule fall deeply in love when he tears up the divorce papers",
     "Overworked young CEO pretends to hate coffee breaks just to talk to the shy bakery owner across the street every morning",
     "Time-leap romance where a regretful husband wakes up five years earlier in university to cherish his wife from day one",
-    "Bodyguard hired to protect an adult heiress breaks his own strict rules when she cries alone under night fireworks"
+    "Bodyguard hired to protect an adult heiress breaks his own strict rules when she cries alone under night fireworks",
+    "Separated childhood friends reunite in college when she recognizes the red ribbon still tied on his wrist"
   ],
-  "total_runs": 42,
+  "total_runs": 43,
   "used_couples": [
     "Seojun&Eunbi",
     "Jihan&Sera",
     "Junho&Hana",
     "Siwoo&Chaewon",
-    "Kyung&Bora"
+    "Kyung&Bora",
+    "Taemin&Yuna"
   ]
 }
