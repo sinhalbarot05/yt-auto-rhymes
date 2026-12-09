@@ -1,6 +1,5 @@
 {
   "used_titles": [
-    "Sketching Your Soul 🎨🌸 #Shorts #manhwa #lovestory",
     "Ripped Vows Rebound ❤️📝 #Shorts #manhwa #lovestory",
     "Shared Umbrella Fate ⛈️💕 #Shorts #manhwa #lovestory",
     "The Ribbon Never Left 🎀❤️ #Shorts #manhwa #lovestory",
@@ -24,7 +23,8 @@
     "The Red Ribbon Still Ties Us 🙉❤️ #Shorts #manhwa #lovestory",
     "When Rain Broke His Silence 🌧️💔 #Shorts #manhwa #lovestory",
     "Rain Whispered Our Names 🌩️💜 #Shorts #manhwa #lovestory",
-    "The Brother Who Stood In The Rain 🌧️💔 #Shorts #manhwa #lovestory"
+    "The Brother Who Stood In The Rain 🌧️💔 #Shorts #manhwa #lovestory",
+    "The Neighbor's Heartbeat 🌧️💍 #Shorts #manhwa #lovestory"
   ],
   "used_archetypes": [
     "Secret Identity Crush: Academic rivals by day who don't realize they are anonymous late-night texting confidants",
@@ -50,21 +50,6 @@
     "Contract Marriage to Real Devotion: Married on paper with a rule to never fall in love; when she hands him divorce papers thinking he loves someone else, he tears them up in the rain"
   ],
   "used_dialogues": [
-    "I hate watching you look at others!",
-    "He finally admitted he cares this much.",
-    "I only want you, Sooyeon.",
-    "I have always felt the same.",
-    "Hold this, before you get soaked.",
-    "Why does his voice sound so warm?",
-    "I am going the opposite way.",
-    "I don't care about my late start.",
-    "Seoyun, your shoulder is getting wet.",
-    "He said my name. Just once.",
-    "Yeonjun! You cannot just vanish!",
-    "I wanted to see her smile again.",
-    "I saved the dry side for you.",
-    "My heart is beating too loudly now.",
-    "This umbrella is still dripping on me.",
     "Let me fix it, Seoyun, please.",
     "He left me in the rain.",
     "Happy birthday, Kael. Goodbye.",
@@ -79,20 +64,35 @@
     "Let me be the one who stays.",
     "His voice is terrifyingly gentle.",
     "I think I finally feel safe.",
-    "I will protect you forever, Elina."
+    "I will protect you forever, Elina.",
+    "Move, you're blocking my elevator.",
+    "Always late, always arrogant, always annoying.",
+    "You never keep your promises!",
+    "I meant every single one.",
+    "This soup is not poisoned.",
+    "You remember I hate cilantro.",
+    "Run. I will handle this.",
+    "He is standing in front of me.",
+    "Why do you fight for me?",
+    "Because you are my person.",
+    "My heart just skipped a beat.",
+    "Stay here with me tonight.",
+    "I have nowhere else to go.",
+    "Will you marry me, Haerin?",
+    "Doyun, you are my home."
   ],
   "total_videos": 21,
   "used_plots": [
-    "Contract marriage couple with a strict no-love rule fall deeply in love when he tears up the divorce papers",
     "Overworked young CEO pretends to hate coffee breaks just to talk to the shy bakery owner across the street every morning",
     "Time-leap romance where a regretful husband wakes up five years earlier in university to cherish his wife from day one",
     "Bodyguard hired to protect an adult heiress breaks his own strict rules when she cries alone under night fireworks",
     "Separated childhood friends reunite in college when she recognizes the red ribbon still tied on his wrist",
     "Cold university student council president hides his feelings until jealousy makes him confess in the rain",
     "Two commuters on the 7 AM subway train share an umbrella during a thunderstorm and become soulmates",
-    "Uncherished fiancée left in the rain on her birthday is rescued and treasured by her fiancé's older brother"
+    "Uncherished fiancée left in the rain on her birthday is rescued and treasured by her fiancé's older brother",
+    "University next-door neighbours grow from bickering rivals into a rainy rooftop confession and marriage proposal"
   ],
-  "total_runs": 46,
+  "total_runs": 47,
   "used_couples": [
     "Seojun&Eunbi",
     "Jihan&Sera",
@@ -102,6 +102,7 @@
     "Taemin&Yuna",
     "Minjae&Sooyeon",
     "Yeonjun&Seoyun",
-    "Kael&Elina"
+    "Kael&Elina",
+    "Doyun&Haerin"
   ]
 }
