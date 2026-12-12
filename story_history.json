@@ -1,6 +1,5 @@
 {
   "used_titles": [
-    "The Ribbon Never Left 🎀❤️ #Shorts #manhwa #lovestory",
     "Fireworks Melt His Cold Guard ❤️‍🔥🎆 #Shorts #manhwa #lovestory",
     "Stolen Birthday, Found Love 💔✅ #Shorts #manhwa #lovestory",
     "Rainy Day Confession 💔☔️🌧️ #Shorts #manhwa #lovestory",
@@ -24,7 +23,8 @@
     "The Brother Who Stood In The Rain 🌧️💔 #Shorts #manhwa #lovestory",
     "The Neighbor's Heartbeat 🌧️💍 #Shorts #manhwa #lovestory",
     "Five Years to Love You Again 🕰️❤️ #Shorts #manhwa #lovestory",
-    "The Wrist That Remembered You 🎀 #Shorts #manhwa #lovestory"
+    "The Wrist That Remembered You 🎀 #Shorts #manhwa #lovestory",
+    "The Bodyguard’s Forbidden Heartbreak 🎆💔 #Shorts #manhwa #lovestory"
   ],
   "used_archetypes": [
     "Secret Identity Crush: Academic rivals by day who don't realize they are anonymous late-night texting confidants",
@@ -50,20 +50,6 @@
     "Contract Marriage to Real Devotion: Married on paper with a rule to never fall in love; when she hands him divorce papers thinking he loves someone else, he tears them up in the rain"
   ],
   "used_dialogues": [
-    "I finally found you in time.",
-    "Are you lost, Mr. Senior?",
-    "Actually, I am not lost at all.",
-    "His eyes look so familiar suddenly.",
-    "This is the day I missed.",
-    "Why do you watch me like that?",
-    "Because I never want to forget you.",
-    "Stop pushing him away, Lina please!",
-    "How does he know my name already?",
-    "I made mistakes in the future.",
-    "His voice is shaking right now...",
-    "I will protect you this time.",
-    "Taeoh, I think I missed you too.",
-    "Then never let go of my hand.",
     "I am choosing you again, Lina.",
     "This is our real beginning at last.",
     "That impossible red ribbon on his wrist.",
@@ -79,22 +65,35 @@
     "I kept it because I was afraid you would leave again.",
     "I never left, Dohyun. I was just waiting.",
     "Here. Let me take it off now.",
-    "Finally, I can breathe again with her."
+    "Finally, I can breathe again with her.",
+    "Ma'am, stay behind my line.",
+    "Just a shadow to my life.",
+    "I need air, please Hyunjin.",
+    "Wherever you go, I follow.",
+    "Look at the sky, Nari.",
+    "Why does she look so empty?",
+    "I am just a candidate.",
+    "Her tears break my protocol.",
+    "Stop. You are not alone.",
+    "Who told you that, Hyunjin?",
+    "My rules just dissolved for you.",
+    "He is violating his own mission.",
+    "Stay here with me tonight.",
+    "Finally, I am safe with you."
   ],
   "total_videos": 21,
   "used_plots": [
-    "Bodyguard hired to protect an adult heiress breaks his own strict rules when she cries alone under night fireworks",
     "Separated childhood friends reunite in college when she recognizes the red ribbon still tied on his wrist",
     "Cold university student council president hides his feelings until jealousy makes him confess in the rain",
     "Two commuters on the 7 AM subway train share an umbrella during a thunderstorm and become soulmates",
     "Uncherished fiancée left in the rain on her birthday is rescued and treasured by her fiancé's older brother",
     "University next-door neighbours grow from bickering rivals into a rainy rooftop confession and marriage proposal",
     "Time-leap romance where a regretful husband wakes up five years earlier in university to cherish his wife from day one",
-    "Separated childhood friends reunite in college when she recognizes the red ribbon still tied on his wrist"
+    "Separated childhood friends reunite in college when she recognizes the red ribbon still tied on his wrist",
+    "Bodyguard hired to protect an adult heiress breaks his own strict rules when she cries alone under night fireworks"
   ],
-  "total_runs": 49,
+  "total_runs": 50,
   "used_couples": [
-    "Junho&Hana",
     "Siwoo&Chaewon",
     "Kyung&Bora",
     "Taemin&Yuna",
@@ -103,6 +102,7 @@
     "Kael&Elina",
     "Doyun&Haerin",
     "Taeoh&Lina",
-    "Dohyun&Yerin"
+    "Dohyun&Yerin",
+    "Hyunjin&Nari"
   ]
 }
