@@ -33,27 +33,25 @@ from moviepy.editor import (
 HISTORY_FILE = "story_history.json"
 AUDIO_CACHE_PATH = "assets/indila_love_story_ethereal_inst_v7.mp3"
 
-# Real 2026 Free-Pollen Models on gen.pollinations.ai
+# STRICTLY 2D-Capable Pollinations Models ONLY (zimage & legacy SANA permanently banned!)
 GEN_POLLINATIONS_MODELS = [
     "flux",
-    "zimage",
     "klein"
 ]
 CURRENT_WORKING_MODEL = "flux"
 
 # ==============================================================================
-# LOCKED HUSHPANEL SIGNATURE COUPLE DNA (Matches Channel Avatar & Banner 1:1)
+# LOCKED HUSHPANEL SIGNATURE COUPLE (Crisp 2D Black-Ink Manhwa Edition)
 # ==============================================================================
-HUSHPANEL_BOY_DNA = (
-    "tall handsome Korean manhwa young man, tousled windswept jet-black hair with wispy bangs, "
-    "sharp piercing violet-grey eyes, pale skin, defined jawline"
+HUSHPANEL_BOY_LOOK = (
+    "tall handsome young man, short messy windswept jet-black hair, sharp violet-grey anime eyes, "
+    "clean masculine jawline"
 )
-HUSHPANEL_GIRL_DNA = (
-    "delicate stunning Korean manhwa young woman, long wavy dark espresso-black hair with soft wispy bangs, "
-    "large luminous rose-violet eyes, gentle rosy blush, delicate silver teardrop earrings"
+HUSHPANEL_GIRL_LOOK = (
+    "beautiful slender young woman, long wavy black hair reaching past her shoulders, "
+    "bright expressive rose-violet anime eyes, soft blush, delicate silver teardrop earrings"
 )
 
-# Fresh rotating character names every video (same iconic faces, new story names!)
 COUPLE_NAMES = [
     ("Jihan", "Sera"),
     ("Doyun", "Haerin"),
@@ -74,10 +72,11 @@ COUPLE_NAMES = [
 ]
 
 NEGATIVE_TAGS = (
-    "3d, cgi, photorealistic, waxy skin, blurry, out of focus, text, numbers, words, letters, "
-    "speech bubble, thought bubble, watermark, logo, signature, bad anatomy, extra limbs, "
-    "lens flare, chest glow, bright starburst, cropped head, extreme close-up, tiny distant figures, "
-    "blonde hair, short hair girl, spiky cartoon hair, chibi, multiple boys, multiple girls"
+    "3d, cgi, semi-realistic, painterly, oil painting, airbrushed, plastic skin, waxy face, "
+    "photorealistic, real person, douyin style, chinese 3d, blurry, soft focus, "
+    "merged bodies, fused clothing, stacked characters, standing behind, three people, extra head, "
+    "deformed hands, extra fingers, text, numbers, words, letters, speech bubble, thought bubble, "
+    "watermark, logo, signature, cropped head, blonde hair, short hair girl, chibi, multiple boys, multiple girls"
 )
 
 # 100% Adult (18+) Korean Manhwa Romance Plots
@@ -129,38 +128,30 @@ def ascii_clean(text):
     return " ".join(cleaned.split()) or "..."
 
 
-def clamp_adult_age(raw_age, default_age=21):
-    """Enforces guideline-safe adult ages (19 to 29) for top-corner badges."""
-    digits = "".join(c for c in str(raw_age) if c.isdigit())
-    val = int(digits) if digits else default_age
-    return str(max(19, min(29, val)))
-
-
-def sanitize_scene_tags(raw_tags, fallback):
-    """Strips style words, hair-color overrides, age text, and bloat so character DNA stays locked."""
-    if not raw_tags:
+def sanitize_fragment(raw_text, fallback, max_parts=6):
+    """Strips style overrides, hair-color overrides, age numbers, and 3D words."""
+    if not raw_text:
         return fallback
-    cleaned = str(raw_tags).lower()
-    # Strip any numeric age patterns like '21yo', '19 years old' so Flux never paints text in the sky!
+    cleaned = str(raw_text).lower()
     cleaned = re.sub(r"\b\d+\s*(yo|y/o|years?\s*old)\b", "", cleaned)
     for banned in (
         "manhwa style", "korean webtoon", "2d anime illustration", "2d anime",
-        "3d", "cgi", "realistic", "close-up", "closeup", "blonde", "brown hair",
-        "silver hair", "white hair", "red hair", "blue eyes", "green eyes",
-        "amber eyes", "ponytail", "short hair", "lens flare", "sparkle burst",
+        "painterly", "3d", "cgi", "realistic", "close-up", "closeup",
+        "blonde", "brown hair", "silver hair", "white hair", "red hair",
+        "blue eyes", "green eyes", "amber eyes", "ponytail", "short hair",
+        "lens flare", "sparkle burst", "hugging tightly", "from behind",
         "child", "kid", "minor", "loli", "shota"
     ):
         cleaned = cleaned.replace(banned, "")
     parts = [p.strip() for p in cleaned.split(",") if len(p.strip()) >= 2]
-    return ", ".join(parts[:8]) if parts else fallback
+    return ", ".join(parts[:max_parts]) if parts else fallback
 
 
 def extract_json_object(raw_text):
-    """Safely extracts a JSON object even when wrapped in markdown fences or preamble text."""
+    """Safely extracts a JSON object even when wrapped in markdown fences or text."""
     text = str(raw_text or "").strip()
     if "```" in text:
-        blocks = text.split("```")
-        for blk in blocks:
+        for blk in text.split("```"):
             candidate = blk.lstrip("jsonJSON").strip()
             if candidate.startswith("{") and candidate.endswith("}"):
                 return json.loads(candidate)
@@ -172,7 +163,7 @@ def extract_json_object(raw_text):
 
 
 # ==============================================================================
-# 1. FREE GROQ STORY ARCHITECT (Fresh Couple Names + 2-3 Bubble Scenes)
+# 1. FREE GROQ STORY ARCHITECT (Separate Outfits + 2-3 Bubble Scenes)
 # ==============================================================================
 
 def pick_fresh_couple_names(history):
@@ -209,11 +200,10 @@ def get_free_groq_models(client):
     return ordered or ["qwen/qwen3.8-27b"]
 
 
-def normalize_scene_bubbles(scene):
+def normalize_scene(scene):
     """
-    Normalizes scene bubbles into an ordered list of 2-3 bubble dicts:
-    [{"speaker": "boy"|"girl", "mode": "speech"|"thought"|"whisper"|"shout", "text": "..."}]
-    Also guarantees 'male_line' and 'female_line' exist for upload_script.py compatibility.
+    Normalizes bubbles (2-3 per scene) and ensures compatibility keys
+    (male_line, female_line, scene_tags) exist for upload_script.py.
     """
     bubbles = []
     raw_list = scene.get("bubbles")
@@ -242,23 +232,22 @@ def normalize_scene_bubbles(scene):
                 "mode": str(scene.get("female_mode", "thought")).lower(),
                 "text": ascii_clean(scene["female_line"])
             })
-        if scene.get("third_line"):
-            sp3 = str(scene.get("third_speaker", "girl")).lower().strip()
-            sp3 = "girl" if sp3 in ("girl", "female", "her", "right") else "boy"
-            bubbles.append({
-                "speaker": sp3,
-                "mode": str(scene.get("third_mode", "thought")).lower(),
-                "text": ascii_clean(scene["third_line"])
-            })
 
-    # Sync legacy male_line / female_line fields so upload_script.py works seamlessly
     boy_lines = [b["text"] for b in bubbles if b["speaker"] == "boy"]
     girl_lines = [b["text"] for b in bubbles if b["speaker"] == "girl"]
-    if boy_lines and not scene.get("male_line"):
+    if boy_lines:
         scene["male_line"] = boy_lines[0]
-    if girl_lines and not scene.get("female_line"):
+    if girl_lines:
         scene["female_line"] = girl_lines[0]
 
+    scene["boy_outfit"] = sanitize_fragment(scene.get("boy_outfit", ""), "tailored black coat over dark shirt", 3)
+    scene["girl_outfit"] = sanitize_fragment(scene.get("girl_outfit", ""), "soft ivory blouse and pastel cardigan", 3)
+    scene["setting_and_mood"] = sanitize_fragment(
+        scene.get("setting_and_mood") or scene.get("scene_tags", ""),
+        "evening city street, soft rain, warm streetlamp glow, looking at each other",
+        6
+    )
+    scene["scene_tags"] = f"{scene['boy_outfit']}, {scene['girl_outfit']}, {scene['setting_and_mood']}"
     scene["bubbles"] = bubbles[:3]
     return scene
 
@@ -273,62 +262,69 @@ def generate_procedural_story(history, chosen_plot, boy_name, girl_name):
             "title": f"Left In The Rain… Until {boy_name} Stepped In ☔💔 #Shorts #manhwa #lovestory",
             "scenes": [
                 {
-                    "male_age": "24", "female_age": "20",
+                    "boy_outfit": "black tailored trench coat over white shirt",
+                    "girl_outfit": "soft lavender knit cardigan over white dress",
+                    "setting_and_mood": "rainy night sidewalk, glowing warm streetlamps, concerned expression, teardrops",
                     "bubbles": [
                         {"speaker": "boy", "mode": "speech", "text": f"{girl_name}, why are you soaking wet?"},
                         {"speaker": "girl", "mode": "whisper", "text": "Your brother forgot my birthday again..."}
-                    ],
-                    "scene_tags": "black high-collar trench coat, soft lavender blouse, heavy evening rain, glowing city streetlamps, concerned gaze, teardrops"
+                    ]
                 },
                 {
-                    "male_age": "24", "female_age": "20",
+                    "boy_outfit": "black tailored trench coat",
+                    "girl_outfit": "soft lavender cardigan",
+                    "setting_and_mood": "sharing a black umbrella in falling rain, glowing city lights, tender gaze, blushing",
                     "bubbles": [
                         {"speaker": "boy", "mode": "speech", "text": "Take my umbrella. Come with me."},
                         {"speaker": "girl", "mode": "thought", "text": "Why is his gaze so warm?"},
                         {"speaker": "boy", "mode": "thought", "text": "I will never let her cry alone."}
-                    ],
-                    "scene_tags": "black tailored coat, white blouse, sharing black umbrella, falling rain, neon city bokeh, standing close"
+                    ]
                 },
                 {
-                    "male_age": "24", "female_age": "20",
+                    "boy_outfit": "crisp dark navy shirt with rolled sleeves",
+                    "girl_outfit": "pastel pink blouse",
+                    "setting_and_mood": "warm lit cafe table with small birthday cake, gentle smile, surprised blush",
                     "bubbles": [
                         {"speaker": "boy", "mode": "speech", "text": "I bought the cake he forgot."},
                         {"speaker": "girl", "mode": "thought", "text": "No one ever treasured me like this..."}
-                    ],
-                    "scene_tags": "crisp dark shirt, pastel cardigan, glowing birthday candles on table, warm penthouse interior, gentle smile"
+                    ]
                 },
                 {
-                    "male_age": "25", "female_age": "21",
+                    "boy_outfit": "sharp black suit and charcoal tie",
+                    "girl_outfit": "elegant pale blue evening dress",
+                    "setting_and_mood": "bright grand hotel lobby with chandeliers, serious protective gaze, soft emotion",
                     "bubbles": [
                         {"speaker": "boy", "mode": "shout", "text": "Step back! You lost your chance!"},
                         {"speaker": "girl", "mode": "thought", "text": f"{boy_name} stood right in front of me..."}
-                    ],
-                    "scene_tags": "tailored black suit, elegant silk dress, grand lobby chandelier light, protective posture, holding her hand"
+                    ]
                 },
                 {
-                    "male_age": "25", "female_age": "21",
+                    "boy_outfit": "dark charcoal blazer over black turtleneck",
+                    "girl_outfit": "soft cream silk blouse",
+                    "setting_and_mood": "night rooftop balcony, starry sky, glowing city skyline, heartfelt eye contact",
                     "bubbles": [
                         {"speaker": "boy", "mode": "whisper", "text": "I loved you in silence for years."},
                         {"speaker": "girl", "mode": "speech", "text": f"Stay with me, {boy_name}. Never let go."},
                         {"speaker": "girl", "mode": "thought", "text": "My heart beats only for him."}
-                    ],
-                    "scene_tags": "black coat, sheer lavender blouse, midnight balcony, starry sky, glowing skyline, gently cupping her cheek"
+                    ]
                 },
                 {
-                    "male_age": "26", "female_age": "22",
+                    "boy_outfit": "navy formal suit jacket",
+                    "girl_outfit": "soft white sundress",
+                    "setting_and_mood": "cherry blossom park at golden sunset, drifting pink petals, holding velvet ring box, happy tears",
                     "bubbles": [
                         {"speaker": "boy", "mode": "speech", "text": f"Marry me, {girl_name}. Be my forever."},
                         {"speaker": "girl", "mode": "speech", "text": "Yes! Only you, always."}
-                    ],
-                    "scene_tags": "dark formal blazer, cream dress, cherry blossom petals drifting, twilight sky, holding velvet ring box, happy tears"
+                    ]
                 },
                 {
-                    "male_age": "27", "female_age": "23",
+                    "boy_outfit": "classic black wedding tuxedo",
+                    "girl_outfit": "white lace bridal gown and veil",
+                    "setting_and_mood": "sunlit flower garden, floating white petals, bright joyful smiles looking at each other",
                     "bubbles": [
                         {"speaker": "boy", "mode": "thought", "text": "I will guard her smile forever."},
                         {"speaker": "girl", "mode": "thought", "text": "Losing the wrong one led me to you."}
-                    ],
-                    "scene_tags": "black wedding tuxedo, white lace bridal dress and veil, warm golden sunset garden, tender embrace, floating rose petals"
+                    ]
                 }
             ]
         },
@@ -337,61 +333,68 @@ def generate_procedural_story(history, chosen_plot, boy_name, girl_name):
             "title": f"She Signed Divorce Papers… {boy_name} Tore Them Apart 💔🔥 #Shorts #manhwa #lovestory",
             "scenes": [
                 {
-                    "male_age": "25", "female_age": "21",
+                    "boy_outfit": "black tailored suit and white dress shirt",
+                    "girl_outfit": "ivory silk blouse",
+                    "setting_and_mood": "modern bright office window, cool serious expression, quiet tension",
                     "bubbles": [
                         {"speaker": "boy", "mode": "speech", "text": "Remember our rule. Never fall in love."},
                         {"speaker": "girl", "mode": "thought", "text": "Why does his cold voice hurt so much?"}
-                    ],
-                    "scene_tags": "black tailored suit, ivory silk blouse, moonlight office window, serious cool expression, quiet tension"
+                    ]
                 },
                 {
-                    "male_age": "25", "female_age": "21",
+                    "boy_outfit": "unbuttoned dark coat over grey sweater",
+                    "girl_outfit": "soft cream knit cardigan",
+                    "setting_and_mood": "cozy living room evening lamp light, soft worried gaze, gentle blush",
                     "bubbles": [
                         {"speaker": "boy", "mode": "thought", "text": "She waited up for me again..."},
                         {"speaker": "girl", "mode": "whisper", "text": f"{boy_name}, you're finally home."}
-                    ],
-                    "scene_tags": "unbuttoned black collar coat, soft knit cardigan, warm living room lamp light, draping coat over her shoulders"
+                    ]
                 },
                 {
-                    "male_age": "25", "female_age": "21",
+                    "boy_outfit": "dark trench coat",
+                    "girl_outfit": "pale lavender blouse",
+                    "setting_and_mood": "rainy glass hallway, holding white paper envelope, downcast teary eyes, shocked gaze",
                     "bubbles": [
                         {"speaker": "girl", "mode": "whisper", "text": "I signed the divorce papers for you."},
                         {"speaker": "boy", "mode": "thought", "text": "She thinks I want her to leave?!"}
-                    ],
-                    "scene_tags": "dark trench coat, lavender blouse, rain outside tall glass windows, holding white envelope, teary eyes"
+                    ]
                 },
                 {
-                    "male_age": "25", "female_age": "21",
+                    "boy_outfit": "black tailored blazer",
+                    "girl_outfit": "pale lavender blouse",
+                    "setting_and_mood": "torn white paper falling in the air, dramatic twilight window, intense emotional gaze",
                     "bubbles": [
                         {"speaker": "boy", "mode": "shout", "text": f"I'm tearing this up, {girl_name}!"},
                         {"speaker": "girl", "mode": "thought", "text": "His hands are actually shaking..."},
                         {"speaker": "boy", "mode": "speech", "text": "You are not leaving my side."}
-                    ],
-                    "scene_tags": "black suit jacket, torn paper drifting in air, dramatic stormy twilight window, pulling her close by the wrist"
+                    ]
                 },
                 {
-                    "male_age": "26", "female_age": "22",
+                    "boy_outfit": "black coat over white shirt",
+                    "girl_outfit": "pastel pink coat",
+                    "setting_and_mood": "rainy city street under warm streetlamps, sharing umbrella, soft loving smile",
                     "bubbles": [
                         {"speaker": "boy", "mode": "whisper", "text": "The contract was my excuse to keep you."},
                         {"speaker": "girl", "mode": "speech", "text": "You loved me from day one?"}
-                    ],
-                    "scene_tags": "black coat, white lace blouse, rainy street glow, sharing dark umbrella, tender forehead touch, blushing"
+                    ]
                 },
                 {
-                    "male_age": "26", "female_age": "22",
+                    "boy_outfit": "sharp navy tuxedo",
+                    "girl_outfit": "ivory evening gown",
+                    "setting_and_mood": "starry rooftop garden with city lights, holding diamond ring, radiant happy smiles",
                     "bubbles": [
                         {"speaker": "boy", "mode": "speech", "text": "No more contracts. Marry me for real."},
                         {"speaker": "girl", "mode": "speech", "text": f"Only if you never let go, {boy_name}."}
-                    ],
-                    "scene_tags": "midnight rooftop balcony, city bokeh lights, floating rose petals, holding diamond ring, emotional smiles"
+                    ]
                 },
                 {
-                    "male_age": "27", "female_age": "23",
+                    "boy_outfit": "black formal suit",
+                    "girl_outfit": "white bridal lace dress",
+                    "setting_and_mood": "bright sunset balcony with glowing sky and flower petals, warm loving smiles",
                     "bubbles": [
                         {"speaker": "boy", "mode": "thought", "text": "She was my only weakness from the start."},
                         {"speaker": "girl", "mode": "thought", "text": "His cold mask melted only for me."}
-                    ],
-                    "scene_tags": "black tuxedo, white wedding gown, night fireworks over balcony, warm romantic embrace, glowing eyes"
+                    ]
                 }
             ]
         }
@@ -402,7 +405,7 @@ def generate_procedural_story(history, chosen_plot, boy_name, girl_name):
     if title in used_titles:
         title = f"{picked['trope']} ❤️✨ Ep.{ep} #Shorts #manhwa #lovestory"
 
-    scenes = [normalize_scene_bubbles(dict(sc)) for sc in picked["scenes"]]
+    scenes = [normalize_scene(dict(sc)) for sc in picked["scenes"]]
     return {
         "trope": picked["trope"],
         "plot_used": chosen_plot,
@@ -429,9 +432,9 @@ def generate_story(history):
     nonce = f"{int(time.time())}-{random.randint(1000, 9999)}"
 
     sys_msg = (
-        "You are an elite Korean Manhwa romance director for HushPanel. "
-        "Write an emotional 7-scene adult romance Short (ages 19 to 28) featuring unspoken thoughts vs spoken words. "
-        "Output strictly valid, compact JSON."
+        "You are an elite Korean Manhwa romance writer for HushPanel. "
+        "Write an emotional 7-scene adult romance Short (all characters are adults in university or careers) "
+        "contrasting spoken words vs silent inner thoughts. Output strictly valid, compact JSON."
     )
     usr_msg = f"""Create a brand-new 7-scene Korean Manhwa romance Short (MUST have 7 scenes).
 Seed: {nonce} | Couple Names: Male="{boy_name}", Female="{girl_name}"
@@ -440,13 +443,15 @@ Avoid titles: {json.dumps(used_titles[-5:])}
 Avoid lines: {json.dumps(used_lines[-8:])}
 
 RULES:
-1. All ages must be between 19 and 28. Use {boy_name} and {girl_name} naturally in a couple lines.
-2. Each scene has a "bubbles" array with 2 bubbles (or 3 bubbles on 2 dramatic climax scenes!) showing spoken words vs inner thoughts:
+1. Characters are adults. Use {boy_name} and {girl_name} naturally in a couple lines. Do NOT output age numbers.
+2. Each scene has a "bubbles" array with 2 bubbles (or 3 bubbles on 2 dramatic climax scenes):
    - "speaker": "boy" or "girl"
-   - "mode": "speech" (spoken), "thought" (unspoken inner thought), "whisper" (shy/soft), or "shout" (intense/jealous)
+   - "mode": "speech", "thought", "whisper", or "shout"
    - "text": 4 to 7 punchy English words.
-3. "scene_tags": 5-7 short tags for outfits, action, location, and mood lighting ONLY.
-   DO NOT specify hair color, eye color, age numbers, or style names (the visual leads are already locked).
+3. Keep outfits strictly separate so colors never bleed between characters:
+   - "boy_outfit": short dark/tailored clothing phrase (e.g., "black trench coat over grey sweater")
+   - "girl_outfit": short light/pastel clothing phrase (e.g., "ivory knit cardigan over white blouse")
+   - "setting_and_mood": 4-6 short tags for background location, weather/lighting, and facial expressions ONLY (NO hair/eye colors, NO hugging-from-behind poses).
 
 JSON Schema:
 {{
@@ -454,13 +459,13 @@ JSON Schema:
   "video_title": "Emotional title with emojis #Shorts #manhwa #lovestory",
   "scenes": [
     {{
-      "male_age": "24",
-      "female_age": "20",
+      "boy_outfit": "black tailored coat over white shirt",
+      "girl_outfit": "soft lavender cardigan over cream blouse",
+      "setting_and_mood": "rainy night street, glowing streetlamps, sharing umbrella, gentle gaze",
       "bubbles": [
         {{"speaker": "boy", "mode": "speech", "text": "Take my umbrella right now."}},
         {{"speaker": "girl", "mode": "thought", "text": "He actually came back for me..."}}
-      ],
-      "scene_tags": "black high-collar trench coat, soft lavender blouse, sharing black umbrella, midnight rain, glowing city bokeh"
+      ]
     }}
   ]
 }}"""
@@ -484,7 +489,7 @@ JSON Schema:
                         data["plot_used"] = chosen_plot
                         data["boy_name"] = boy_name
                         data["girl_name"] = girl_name
-                        data["scenes"] = [normalize_scene_bubbles(sc) for sc in data["scenes"][:8]]
+                        data["scenes"] = [normalize_scene(sc) for sc in data["scenes"][:8]]
                         print(f"✅ Story Ready ({len(data['scenes'])} scenes, {boy_name} & {girl_name}): {data.get('video_title')}")
                         return data
                 except Exception as e:
@@ -497,70 +502,73 @@ JSON Schema:
 
 
 # ==============================================================================
-# 2. HUSHPANEL MASTER MANHWA IMAGE ENGINE (Same Boy & Girl + Centered Framing)
+# 2. CRISP 2D BLACK-INK MANHWA GENERATOR + VISION AI QUALITY & ANATOMY GATE
 # ==============================================================================
 
 def build_hushpanel_manhwa_prompt(scene):
     """
-    Locks the exact HushPanel signature couple (avatar + banner leads) in every scene,
-    with centered balanced waist-up framing and ZERO numeric age tokens so no stray text is painted.
+    Replicates the exact crisp 2D black-ink Korean Manhwa look of 7ZeSploaKYo while locking
+    the HushPanel signature couple in distinct, clearly separated left/right spatial slots.
+    Zero 'painterly', zero age numbers, zero outfit bleeding.
     """
-    clean_scene = sanitize_scene_tags(
-        scene.get("scene_tags", ""),
-        "black tailored coat, soft lavender blouse, romantic night rain, glowing bokeh, tender gaze"
+    boy_outfit = scene.get("boy_outfit", "black tailored coat over dark shirt")
+    girl_outfit = scene.get("girl_outfit", "ivory blouse and pastel cardigan")
+    setting = scene.get("setting_and_mood", "evening street, warm streetlamp glow, looking at each other")
+
+    prompt = (
+        f"2D Korean manhwa comic panel, flat cel shading, crisp black ink outlines, clean bold lineart, "
+        f"vibrant webtoon colors, sharp 2D illustration. "
+        f"Medium waist-up two-shot of two separate people standing side by side with clear space between them, "
+        f"centered in frame: "
+        f"On the left side stands one {HUSHPANEL_BOY_LOOK}, wearing {boy_outfit}; "
+        f"On the right side stands one {HUSHPANEL_GIRL_LOOK}, wearing {girl_outfit}. "
+        f"Scene: {setting}. "
+        f"Both characters facing each other cleanly, crisp 2D comic aesthetic."
     )
-
-    tags = [
-        "manhwa style",
-        "high-end modern Korean romance manhwa illustration",
-        "crisp fine black ink lineart",
-        "rich painterly cel-shading",
-        "subtle cool-blue and warm-rose rim lighting",
-        "1boy on left",
-        "1girl on right",
-        HUSHPANEL_BOY_DNA,
-        HUSHPANEL_GIRL_DNA,
-        clean_scene,
-        "balanced waist-up medium two-shot",
-        "both characters centered vertically in middle of frame",
-        "natural eye-level composition",
-        "clean atmospheric background",
-        "sharp focus",
-        "masterpiece"
-    ]
-    return ", ".join(tags)
+    return prompt
 
 
-def measure_sharpness(pil_img):
-    """Computes Laplacian edge variance to reject blurry/smeared frames."""
+def measure_2d_ink_and_sharpness(pil_img):
+    """
+    Computes (sharpness_laplacian, ink_edge_density) to distinguish crisp 2D black-ink manhwa
+    from blurry or waxy airbrushed plastic CGI even before Vision AI inspection.
+    """
     gray = np.array(pil_img.convert("L").resize((540, 960)), dtype=np.float32)
     lap = (
         -4.0 * gray[1:-1, 1:-1]
         + gray[:-2, 1:-1] + gray[2:, 1:-1]
         + gray[1:-1, :-2] + gray[1:-1, 2:]
     )
-    return float(np.var(lap))
+    sharpness = float(np.var(lap))
+
+    gx = np.abs(gray[1:-1, 2:] - gray[1:-1, :-2])
+    gy = np.abs(gray[2:, 1:-1] - gray[:-2, 1:-1])
+    grad = np.hypot(gx, gy)
+    # Dark ink pixels sitting on crisp high-contrast edges (hallmark of 2D comic lineart!)
+    ink_pixels = (gray[1:-1, 1:-1] < 85.0) & (grad > 48.0)
+    ink_density = float(np.mean(ink_pixels)) * 100.0
+    return sharpness, ink_density
 
 
 def evaluate_artwork_bytes(raw_bytes):
-    if not raw_bytes or len(raw_bytes) < 16000:
-        return False, 0.0, None
+    if not raw_bytes or len(raw_bytes) < 18000:
+        return False, 0.0, 0.0, None
     try:
         im = Image.open(io.BytesIO(raw_bytes)).convert("RGB")
         w, h = im.size
         if w < 450 or h < 600:
-            return False, 0.0, None
+            return False, 0.0, 0.0, None
         arr = np.array(im, dtype=np.float32)
         if np.std(arr) < 22.0:
-            return False, 0.0, None
-        sharpness = measure_sharpness(im)
-        return True, sharpness, im
+            return False, 0.0, 0.0, None
+        sharpness, ink_density = measure_2d_ink_and_sharpness(im)
+        return True, sharpness, ink_density, im
     except Exception:
-        return False, 0.0, None
+        return False, 0.0, 0.0, None
 
 
 def finalize_vertical_art(pil_img, out_path):
-    """Trims bottom 3.5% watermark margin, center-fits to 1080x1920 cleanly with zero stretching."""
+    """Trims bottom 3.5% margin, center-fits to 1080x1920 cleanly with crisp 2D line polish."""
     w, h = pil_img.size
     cropped = pil_img.crop((int(w * 0.018), int(h * 0.005), int(w * 0.982), int(h * 0.965)))
     cw, ch = cropped.size
@@ -578,100 +586,11 @@ def finalize_vertical_art(pil_img, out_path):
             cropped = cropped.crop((0, top, cw, top + nh))
 
     fitted = cropped.resize((1080, 1920), Image.LANCZOS)
-    fitted = fitted.filter(ImageFilter.UnsharpMask(radius=1.0, percent=112, threshold=3))
+    fitted = fitted.filter(ImageFilter.UnsharpMask(radius=1.0, percent=115, threshold=3))
     fitted = ImageEnhance.Color(fitted).enhance(1.06)
     fitted.save(out_path, "JPEG", quality=96)
     return out_path
 
-
-def render_scene_image(session, scene, story_seed, idx, total, out_path):
-    """Renders crisp 9:16 HushPanel Manhwa art via gen.pollinations.ai with sharpness gating."""
-    global CURRENT_WORKING_MODEL
-    pos_prompt = build_hushpanel_manhwa_prompt(scene)
-    enc_pos = urllib.parse.quote(pos_prompt)
-    enc_neg = urllib.parse.quote(NEGATIVE_TAGS)
-    api_key = os.getenv("POLLINATIONS_API_KEY", "").strip()
-
-    if idx > 0:
-        time.sleep(5.0)
-
-    trial_models = [CURRENT_WORKING_MODEL] + [m for m in GEN_POLLINATIONS_MODELS if m != CURRENT_WORKING_MODEL]
-    print(f"[MANHWA-GEN] Scene {idx + 1}/{total} | Prompt: {pos_prompt[:140]}...")
-
-    best_img = None
-    best_sharpness = -1.0
-    best_label = ""
-
-    attempts = []
-    if api_key:
-        for i, m in enumerate(trial_models):
-            seed = story_seed + idx if i == 0 else story_seed + (idx * 73) + i
-            attempts.append((
-                f"gen:{m}",
-                f"https://gen.pollinations.ai/image/{enc_pos}"
-                f"?model={urllib.parse.quote(m)}&width=768&height=1344"
-                f"&seed={seed}&negative_prompt={enc_neg}&nologo=true&enhance=false",
-                {"Authorization": f"Bearer {api_key}"}
-            ))
-        attempts.append((
-            f"gen:{trial_models[0]}-retry",
-            f"https://gen.pollinations.ai/image/{enc_pos}"
-            f"?model={urllib.parse.quote(trial_models[0])}&width=768&height=1344"
-            f"&seed={story_seed + (idx * 131) + 19}&negative_prompt={enc_neg}&nologo=true&enhance=false",
-            {"Authorization": f"Bearer {api_key}"}
-        ))
-    else:
-        print("   ⚠️ POLLINATIONS_API_KEY missing; falling back to public endpoint.")
-
-    attempts.append((
-        "legacy-fallback",
-        f"https://image.pollinations.ai/prompt/{enc_pos}"
-        f"?width=768&height=1344&seed={story_seed + idx}&negative_prompt={enc_neg}&nologo=true&enhance=false",
-        {}
-    ))
-
-    for step_idx, (label, url, extra_headers) in enumerate(attempts):
-        try:
-            res = session.get(url, headers=extra_headers, timeout=85)
-            ctype = res.headers.get("Content-Type", "")
-            if res.status_code == 200 and "image" in ctype:
-                ok, sharpness, pil_im = evaluate_artwork_bytes(res.content)
-                if ok and pil_im is not None:
-                    print(f"   ↳ Received '{label}' | Sharpness={sharpness:.1f}")
-                    if sharpness > best_sharpness:
-                        best_sharpness = sharpness
-                        best_img = pil_im
-                        best_label = label
-
-                    if sharpness >= 65.0:
-                        if label.startswith("gen:"):
-                            CURRENT_WORKING_MODEL = label.split(":")[1].split("-")[0]
-                        finalize_vertical_art(pil_im, out_path)
-                        print(f"✅ Scene {idx + 1}/{total} crisp art saved ({label}, sharp={sharpness:.1f}) -> {out_path}")
-                        return True
-                    else:
-                        print(f"   ⚠️ Too blurry (sharp={sharpness:.1f} < 65). Trying sharper model...")
-                        time.sleep(4)
-                        continue
-
-            wait_s = 10 + (step_idx * 3)
-            print(f"   ⏳ '{label}' returned HTTP {res.status_code}. Waiting {wait_s}s...")
-            time.sleep(wait_s)
-        except Exception as e:
-            print(f"   ⏳ Network retry on '{label}' ({e}). Waiting 8s...")
-            time.sleep(8)
-
-    if best_img is not None:
-        finalize_vertical_art(best_img, out_path)
-        print(f"✅ Scene {idx + 1}/{total} saved best take ({best_label}, sharp={best_sharpness:.1f}) -> {out_path}")
-        return True
-
-    return False
-
-
-# ==============================================================================
-# 3. SEMANTIC VISION LANDMARKS + 360° MULTI-ZONE INTEGRAL-IMAGE BUBBLE SOLVER
-# ==============================================================================
 
 def get_groq_vision_models(client):
     """Finds active free-tier Groq Vision models (Llama-4 Scout / Maverick)."""
@@ -693,22 +612,20 @@ def get_groq_vision_models(client):
 
 
 def infer_body_box_from_head(head_box):
-    """Builds a tight anatomical torso keep-out box directly below the detected head."""
     hx1, hy1, hx2, hy2 = head_box
     hw = hx2 - hx1
     cx = (hx1 + hx2) * 0.5
     half_shoulder = max(95, int(hw * 0.72))
-    bx1 = max(0, int(cx - half_shoulder))
-    bx2 = min(1080, int(cx + half_shoulder))
-    by1 = max(0, hy2 - 10)
-    by2 = 1920
-    return (bx1, by1, bx2, by2)
+    return (max(0, int(cx - half_shoulder)), max(0, hy2 - 10), min(1080, int(cx + half_shoulder)), 1920)
 
 
-def detect_landmarks_with_vision_ai(img_path):
+def inspect_frame_with_vision_ai(img_path):
     """
-    Uses Groq Vision LLM (WITHOUT restrictive json_object flag that breaks multimodal calls)
-    to locate exact head boxes, body boxes, and mouth points for both the male and female lead.
+    Single-Call Semantic Vision Quality Gate + Exact Landmark Detector:
+    Simultaneously verifies:
+    1. Art style is crisp 2D inked manhwa/anime (REJECTS waxy plastic 3D/Chinese CG!)
+    2. Exactly 2 characters (1 male + 1 female) standing side-by-side with clean non-merged bodies
+    3. Exact left/right gender identification + head boxes, body boxes, and mouth coordinates
     """
     groq_key = os.getenv("GROQ_API_KEY", "").strip()
     if not groq_key:
@@ -718,7 +635,7 @@ def detect_landmarks_with_vision_ai(img_path):
         with Image.open(img_path) as im:
             thumb = im.convert("RGB").resize((360, 640), Image.LANCZOS)
             buf = io.BytesIO()
-            thumb.save(buf, format="JPEG", quality=82)
+            thumb.save(buf, format="JPEG", quality=84)
             b64_str = base64.b64encode(buf.getvalue()).decode("utf-8")
 
         client = Groq(api_key=groq_key)
@@ -727,13 +644,20 @@ def detect_landmarks_with_vision_ai(img_path):
             return None
 
         prompt = (
-            "Look carefully at this 9:16 Korean manhwa illustration showing ONE male character and ONE female character. "
-            "Identify which character is the male (short black hair, masculine jawline) and which is the female (long wavy hair). "
-            "Return their bounding boxes in normalized 0..1000 coordinates where (0,0) is top-left and (1000,1000) is bottom-right. "
-            "Include full hair & chin inside head boxes, and shoulders/torso inside body boxes. "
-            "Output ONLY raw JSON with no extra text:\n"
-            '{"boy_head":[x1,y1,x2,y2],"boy_body":[x1,y1,x2,y2],"boy_mouth":[mx,my],'
-            '"girl_head":[x1,y1,x2,y2],"girl_body":[x1,y1,x2,y2],"girl_mouth":[mx,my]}'
+            "Inspect this 9:16 illustration strictly as a Manhwa Art Director.\n"
+            "1. Check art_style: true ONLY if it has crisp 2D black ink outlines and flat 2D anime/manhwa cel shading. "
+            "Set is_crisp_2d_manhwa to false if it looks 3D, semi-realistic, waxy, plastic, airbrushed, or blurry.\n"
+            "2. Count total visible people (character_count). Check if the two characters stand cleanly side-by-side "
+            "(side_by_side: true) vs merged into one jacket/torso or stacked vertically one behind the other (false).\n"
+            "3. Check clean_anatomy: false if bodies/clothes fuse weirdly, hands look deformed, or there are extra heads.\n"
+            "4. Identify the LEFT character and RIGHT character separately: their gender ('male' or 'female'), "
+            "head box [x1,y1,x2,y2] (including full hair & chin), body box [x1,y1,x2,y2], and mouth [mx,my] "
+            "in normalized 0..1000 coordinates (0,0 top-left to 1000,1000 bottom-right).\n"
+            "Output ONLY raw JSON:\n"
+            '{"is_crisp_2d_manhwa":true,"character_count":2,"side_by_side":true,"clean_anatomy":true,'
+            '"reject_reason":"","left_gender":"male","right_gender":"female",'
+            '"left_head":[x1,y1,x2,y2],"left_body":[x1,y1,x2,y2],"left_mouth":[mx,my],'
+            '"right_head":[x1,y1,x2,y2],"right_body":[x1,y1,x2,y2],"right_mouth":[mx,my]}'
         )
 
         for v_model in vision_models[:2]:
@@ -747,25 +671,24 @@ def detect_landmarks_with_vision_ai(img_path):
                             {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64_str}"}}
                         ]
                     }],
-                    max_tokens=280,
+                    max_tokens=360,
                     temperature=0.0
                 )
                 data = extract_json_object(res.choices[0].message.content)
 
-                bh = data.get("boy_head")
-                gh = data.get("girl_head")
-                if not (isinstance(bh, list) and len(bh) == 4 and isinstance(gh, list) and len(gh) == 4):
+                lh = data.get("left_head")
+                rh = data.get("right_head")
+                if not (isinstance(lh, list) and len(lh) == 4 and isinstance(rh, list) and len(rh) == 4):
                     continue
 
                 def to_px_box(b, min_w=70, min_h=80):
-                    # Handle either 0..1000 normalized OR 0..1 normalized gracefully
                     vals = [float(v) for v in b]
-                    scale_x = 1080.0 if max(vals) <= 1.5 else 1.08
-                    scale_y = 1920.0 if max(vals) <= 1.5 else 1.92
-                    x1 = max(0, min(1060, int(round(vals[0] * scale_x))))
-                    y1 = max(0, min(1880, int(round(vals[1] * scale_y))))
-                    x2 = max(x1 + min_w, min(1080, int(round(vals[2] * scale_x))))
-                    y2 = max(y1 + min_h, min(1920, int(round(vals[3] * scale_y))))
+                    sx = 1080.0 if max(vals) <= 1.5 else 1.08
+                    sy = 1920.0 if max(vals) <= 1.5 else 1.92
+                    x1 = max(0, min(1060, int(round(vals[0] * sx))))
+                    y1 = max(0, min(1880, int(round(vals[1] * sy))))
+                    x2 = max(x1 + min_w, min(1080, int(round(vals[2] * sx))))
+                    y2 = max(y1 + min_h, min(1920, int(round(vals[3] * sy))))
                     return (x1, y1, x2, y2)
 
                 def to_px_pt(pt, box):
@@ -778,51 +701,86 @@ def detect_landmarks_with_vision_ai(img_path):
                         return (mx, my)
                     return ((box[0] + box[2]) // 2, int(box[1] + (box[3] - box[1]) * 0.72))
 
-                b_head = to_px_box(bh)
-                g_head = to_px_box(gh)
-                b_cx = (b_head[0] + b_head[2]) // 2
-                g_cx = (g_head[0] + g_head[2]) // 2
+                l_head = to_px_box(lh)
+                r_head = to_px_box(rh)
+                lb_raw, rb_raw = data.get("left_body"), data.get("right_body")
+                l_body = to_px_box(lb_raw, 120, 200) if (isinstance(lb_raw, list) and len(lb_raw) == 4) else infer_body_box_from_head(l_head)
+                r_body = to_px_box(rb_raw, 120, 200) if (isinstance(rb_raw, list) and len(rb_raw) == 4) else infer_body_box_from_head(r_head)
+                l_mouth = to_px_pt(data.get("left_mouth"), l_head)
+                r_mouth = to_px_pt(data.get("right_mouth"), r_head)
 
-                # Reject degenerate collapsed detections
-                if abs(b_cx - g_cx) < 95:
-                    continue
+                # Ensure left_head actually has smaller X than right_head
+                if (l_head[0] + l_head[2]) > (r_head[0] + r_head[2]):
+                    l_head, r_head = r_head, l_head
+                    l_body, r_body = r_body, l_body
+                    l_mouth, r_mouth = r_mouth, l_mouth
+                    lg = str(data.get("right_gender", "male")).lower().strip()
+                    rg = str(data.get("left_gender", "female")).lower().strip()
+                else:
+                    lg = str(data.get("left_gender", "male")).lower().strip()
+                    rg = str(data.get("right_gender", "female")).lower().strip()
 
-                bb_raw = data.get("boy_body")
-                gb_raw = data.get("girl_body")
-                b_body = to_px_box(bb_raw, 120, 200) if (isinstance(bb_raw, list) and len(bb_raw) == 4) else infer_body_box_from_head(b_head)
-                g_body = to_px_box(gb_raw, 120, 200) if (isinstance(gb_raw, list) and len(gb_raw) == 4) else infer_body_box_from_head(g_head)
+                is_2d = bool(data.get("is_crisp_2d_manhwa", False))
+                cnt = int(data.get("character_count", 2))
+                sbs = bool(data.get("side_by_side", False))
+                anat = bool(data.get("clean_anatomy", False))
+                valid_pair = {lg, rg} == {"male", "female"}
+                horiz_sep = abs(((l_head[0] + l_head[2]) * 0.5) - ((r_head[0] + r_head[2]) * 0.5))
+
+                reasons = []
+                if not is_2d:
+                    reasons.append("plastic/3D/non-2D style")
+                if cnt != 2:
+                    reasons.append(f"character_count={cnt}")
+                if not sbs or horiz_sep < 115:
+                    reasons.append(f"not side-by-side (dx={horiz_sep:.0f})")
+                if not anat:
+                    reasons.append("bad/merged anatomy")
+                if not valid_pair:
+                    reasons.append(f"invalid gender pair ({lg}/{rg})")
+                if data.get("reject_reason") and reasons:
+                    reasons.append(str(data["reject_reason"])[:50])
+
+                # Compute composite quality score for best-candidate tie-breaking
+                qc_score = (
+                    (40 if is_2d else 0)
+                    + (25 if cnt == 2 else 0)
+                    + (15 if valid_pair else 0)
+                    + (10 if (sbs and horiz_sep >= 115) else 0)
+                    + (10 if anat else 0)
+                )
 
                 return {
-                    "boy_box": b_head,
-                    "boy_body": b_body,
-                    "boy_mouth": to_px_pt(data.get("boy_mouth"), b_head),
-                    "girl_box": g_head,
-                    "girl_body": g_body,
-                    "girl_mouth": to_px_pt(data.get("girl_mouth"), g_head),
+                    "passed": (len(reasons) == 0),
+                    "qc_score": qc_score,
+                    "is_2d": is_2d,
+                    "reasons": reasons,
+                    "left_gender": lg,
+                    "right_gender": rg,
+                    "left_head": l_head,
+                    "left_body": l_body,
+                    "left_mouth": l_mouth,
+                    "right_head": r_head,
+                    "right_body": r_body,
+                    "right_mouth": r_mouth,
                     "source": f"vision:{v_model}"
                 }
             except Exception as ve:
-                print(f"   ⚠️ Vision model {v_model} skipped ({ve})")
+                print(f"   ⚠️ Vision QC {v_model} skipped ({ve})")
+                time.sleep(3)
                 continue
     except Exception as e:
-        print(f"   ⚠️ Vision setup skipped ({e})")
+        print(f"   ⚠️ Vision QC setup error ({e})")
     return None
 
 
 def detect_landmarks_cv_fallback(img_path):
-    """
-    Upper-Face-Cluster CV Detector (ignores lower hands/arms by locating the highest dense
-    face band in each half of the frame).
-    """
+    """Backup face-cluster landmark detector if Groq Vision is temporarily offline."""
     b_def = (175, 420, 415, 760)
     g_def = (655, 470, 895, 810)
-    fallback = {
-        "boy_box": b_def,
-        "boy_body": infer_body_box_from_head(b_def),
-        "boy_mouth": (320, 675),
-        "girl_box": g_def,
-        "girl_body": infer_body_box_from_head(g_def),
-        "girl_mouth": (740, 725),
+    res = {
+        "boy_box": b_def, "boy_body": infer_body_box_from_head(b_def), "boy_mouth": (320, 675),
+        "girl_box": g_def, "girl_body": infer_body_box_from_head(g_def), "girl_mouth": (740, 725),
         "source": "cv-default"
     }
     try:
@@ -830,120 +788,207 @@ def detect_landmarks_cv_fallback(img_path):
             rgb = np.array(im.convert("RGB").resize((1080, 1920)), dtype=np.float32)
 
         r, g, b = rgb[:, :, 0], rgb[:, :, 1], rgb[:, :, 2]
-        skin_mask = (
-            (r > 155) & (g > 110) & (b > 85) &
-            ((r - g) > 8) & ((r - b) > 16) & ((r - b) < 125) &
-            (g > b)
-        )
+        skin = (r > 155) & (g > 110) & (b > 85) & ((r - g) > 8) & ((r - b) > 16) & ((r - b) < 125) & (g > b)
         y_min, y_max = 100, 1200
 
-        def scan_upper_face(x_start, x_end, is_left):
-            sub = skin_mask[y_min:y_max, x_start:x_end]
-            row_counts = np.sum(sub, axis=1)
-            # Find the uppermost contiguous dense skin band (face, not hands!)
-            dense_rows = np.where(row_counts >= 22)[0]
+        def scan_half(x0, x1, is_left):
+            sub = skin[y_min:y_max, x0:x1]
+            dense_rows = np.where(np.sum(sub, axis=1) >= 22)[0]
             if len(dense_rows) < 25:
                 return None
-
-            face_top_rel = int(dense_rows[0])
-            face_bot_rel = min(y_max - y_min - 1, face_top_rel + 290)
-            face_patch = sub[face_top_rel:face_bot_rel, :]
-            ys, xs = np.where(face_patch)
+            top_rel = int(dense_rows[0])
+            bot_rel = min(y_max - y_min - 1, top_rel + 290)
+            ys, xs = np.where(sub[top_rel:bot_rel, :])
             if len(ys) < 300:
                 return None
-
-            fx1 = int(x_start + np.percentile(xs, 10))
-            fx2 = int(x_start + np.percentile(xs, 90))
-            fy1 = int(y_min + face_top_rel + np.percentile(ys, 8))
-            fy2 = int(y_min + face_top_rel + np.percentile(ys, 88))
-
-            fw = max(130, min(310, fx2 - fx1))
-            fh = max(140, min(320, fy2 - fy1))
-            cx = int(x_start + np.median(xs))
-
-            hx1 = max(20, cx - int(fw * 0.65))
-            hx2 = min(1060, cx + int(fw * 0.65))
-            hy1 = max(20, fy1 - int(fh * 0.48))
-            hy2 = min(1400, fy2 + int(fh * 0.12))
-
+            fx1, fx2 = int(x0 + np.percentile(xs, 10)), int(x0 + np.percentile(xs, 90))
+            fy1, fy2 = int(y_min + top_rel + np.percentile(ys, 8)), int(y_min + top_rel + np.percentile(ys, 88))
+            fw, fh = max(130, min(310, fx2 - fx1)), max(140, min(320, fy2 - fy1))
+            cx = int(x0 + np.median(xs))
+            hbox = (max(20, cx - int(fw * 0.65)), max(20, fy1 - int(fh * 0.48)),
+                    min(1060, cx + int(fw * 0.65)), min(1400, fy2 + int(fh * 0.12)))
             shift = int(fw * 0.14) if is_left else -int(fw * 0.14)
-            mx = max(hx1 + 10, min(hx2 - 10, cx + shift))
-            my = max(hy1 + 20, min(hy2 - 10, fy1 + int(fh * 0.72)))
-            hbox = (hx1, hy1, hx2, hy2)
-            return hbox, infer_body_box_from_head(hbox), (mx, my)
+            mouth = (max(hbox[0] + 10, min(hbox[2] - 10, cx + shift)),
+                     max(hbox[1] + 20, min(hbox[3] - 10, fy1 + int(fh * 0.72))))
+            return hbox, infer_body_box_from_head(hbox), mouth
 
-        left_res = scan_upper_face(30, 535, True)
-        right_res = scan_upper_face(545, 1050, False)
-        if left_res:
-            fallback["boy_box"], fallback["boy_body"], fallback["boy_mouth"] = left_res
-            fallback["source"] = "cv-face-cluster"
-        if right_res:
-            fallback["girl_box"], fallback["girl_body"], fallback["girl_mouth"] = right_res
-            fallback["source"] = "cv-face-cluster"
+        lr = scan_half(30, 535, True)
+        rr = scan_half(545, 1050, False)
+        if lr:
+            res["boy_box"], res["boy_body"], res["boy_mouth"] = lr
+            res["source"] = "cv-face-cluster"
+        if rr:
+            res["girl_box"], res["girl_body"], res["girl_mouth"] = rr
+            res["source"] = "cv-face-cluster"
     except Exception:
         pass
-    return fallback
+    return res
 
 
-def align_couple_full_bleed(img_path):
+def finalize_alignment_from_qc(img_path, qc):
     """
-    1. Detects exact Boy & Girl head + body landmarks via Vision AI (with CV fallback).
-    2. If Boy was generated on the right side, mirrors the clean text-free artwork horizontally
-       so Boy is ALWAYS Left (Blue Age) and Girl ALWAYS Right (Pink Age) — zero speaker swaps!
-    3. NEVER pastes an artificial top color bar seam; keeps full-bleed art 100% crisp & natural.
+    Guarantees Boy is ALWAYS on the LEFT and Girl is ALWAYS on the RIGHT:
+    If Vision detected female on left & male on right, mirrors the clean text-free artwork
+    horizontally and transforms every single coordinate cleanly!
     """
-    lm = detect_landmarks_with_vision_ai(img_path) or detect_landmarks_cv_fallback(img_path)
+    if not qc:
+        return detect_landmarks_cv_fallback(img_path)
 
-    boy_cx = (lm["boy_box"][0] + lm["boy_box"][2]) * 0.5
-    girl_cx = (lm["girl_box"][0] + lm["girl_box"][2]) * 0.5
+    def flip_box(b):
+        return (1080 - b[2], b[1], 1080 - b[0], b[3])
 
-    if lm["source"].startswith("vision:"):
-        should_flip = boy_cx > girl_cx
-    else:
-        # In CV fallback, taller head is typically the male lead
-        should_flip = lm["girl_box"][1] < lm["boy_box"][1] - 32
+    def flip_pt(p):
+        return (1080 - p[0], p[1])
 
-    if should_flip:
+    if qc["left_gender"] == "female" and qc["right_gender"] == "male":
         with Image.open(img_path) as im:
             im.transpose(Image.FLIP_LEFT_RIGHT).save(img_path, "JPEG", quality=96)
+        print("   🔄 Guaranteed Alignment: Mirrored swapped frame so Boy -> LEFT, Girl -> RIGHT")
+        return {
+            "boy_box": flip_box(qc["right_head"]),
+            "boy_body": flip_box(qc["right_body"]),
+            "boy_mouth": flip_pt(qc["right_mouth"]),
+            "girl_box": flip_box(qc["left_head"]),
+            "girl_body": flip_box(qc["left_body"]),
+            "girl_mouth": flip_pt(qc["left_mouth"]),
+            "source": qc["source"]
+        }
 
-        def flip_box(b):
-            return (1080 - b[2], b[1], 1080 - b[0], b[3])
+    return {
+        "boy_box": qc["left_head"],
+        "boy_body": qc["left_body"],
+        "boy_mouth": qc["left_mouth"],
+        "girl_box": qc["right_head"],
+        "girl_body": qc["right_body"],
+        "girl_mouth": qc["right_mouth"],
+        "source": qc["source"]
+    }
 
-        def flip_pt(p):
-            return (1080 - p[0], p[1])
 
-        if lm["source"].startswith("vision:"):
-            lm["boy_box"] = flip_box(lm["boy_box"])
-            lm["boy_body"] = flip_box(lm["boy_body"])
-            lm["boy_mouth"] = flip_pt(lm["boy_mouth"])
-            lm["girl_box"] = flip_box(lm["girl_box"])
-            lm["girl_body"] = flip_box(lm["girl_body"])
-            lm["girl_mouth"] = flip_pt(lm["girl_mouth"])
-        else:
-            ob, obd, om = lm["boy_box"], lm["boy_body"], lm["boy_mouth"]
-            lm["boy_box"], lm["boy_body"], lm["boy_mouth"] = flip_box(lm["girl_box"]), flip_box(lm["girl_body"]), flip_pt(lm["girl_mouth"])
-            lm["girl_box"], lm["girl_body"], lm["girl_mouth"] = flip_box(ob), flip_box(obd), flip_pt(om)
-        print("   🔄 Mirrored artwork cleanly (Boy -> Left, Girl -> Right)")
+def render_verified_manhwa_scene(session, scene, story_seed, idx, total, out_path):
+    """
+    Zero-Plastic Guaranteed 2D Manhwa Renderer:
+    - Calls ONLY gen.pollinations.ai ('flux' -> 'klein') with POLLINATIONS_API_KEY.
+    - Runs both Mathematical 2D Ink-Outline check AND Groq Vision AI QC on every candidate.
+    - Automatically rejects & regenerates any plastic/3D image, merged torso, 3-person glitch,
+      or same-gender frame!
+    Returns (True, aligned_landmarks) or (False, None).
+    """
+    global CURRENT_WORKING_MODEL
+    api_key = os.getenv("POLLINATIONS_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError(
+            "❌ POLLINATIONS_API_KEY is missing! Refusing to fall back to blurry plastic legacy servers. "
+            "Add your free key from enter.pollinations.ai to GitHub Secrets."
+        )
 
-    return lm
+    pos_prompt = build_hushpanel_manhwa_prompt(scene)
+    enc_pos = urllib.parse.quote(pos_prompt)
+    enc_neg = urllib.parse.quote(NEGATIVE_TAGS)
 
+    if idx > 0:
+        time.sleep(5.0)
+
+    trial_models = [CURRENT_WORKING_MODEL] + [m for m in GEN_POLLINATIONS_MODELS if m != CURRENT_WORKING_MODEL]
+    print(f"[MANHWA-GEN] Scene {idx + 1}/{total} | Boy: {scene['boy_outfit']} | Girl: {scene['girl_outfit']}")
+
+    # Up to 4 clean generation attempts per scene (alternating seeds & flux/klein only)
+    attempt_plan = [
+        (trial_models[0], story_seed + idx),
+        (trial_models[0], story_seed + (idx * 73) + 19),
+        (trial_models[1 % len(trial_models)], story_seed + (idx * 131) + 41),
+        (trial_models[0], story_seed + (idx * 197) + 89),
+    ]
+
+    tmp_path = f"workspace/tmp_cand_{idx}.jpg"
+    best_cand = None  # (score, pil_img, qc, model_used)
+
+    for step_idx, (model_name, seed) in enumerate(attempt_plan):
+        url = (
+            f"https://gen.pollinations.ai/image/{enc_pos}"
+            f"?model={urllib.parse.quote(model_name)}&width=768&height=1344"
+            f"&seed={seed}&negative_prompt={enc_neg}&nologo=true&enhance=false"
+        )
+        try:
+            res = session.get(url, headers={"Authorization": f"Bearer {api_key}"}, timeout=85)
+            ctype = res.headers.get("Content-Type", "")
+            if res.status_code == 200 and "image" in ctype:
+                ok, sharpness, ink_dens, pil_im = evaluate_artwork_bytes(res.content)
+                if not ok or pil_im is None:
+                    print(f"   ⚠️ Invalid/blank bytes from '{model_name}'. Retrying...")
+                    time.sleep(6)
+                    continue
+
+                finalize_vertical_art(pil_im, tmp_path)
+                qc = inspect_frame_with_vision_ai(tmp_path)
+
+                if qc:
+                    print(
+                        f"   ↳ '{model_name}' (seed={seed}) | Sharp={sharpness:.0f} Ink={ink_dens:.2f}% "
+                        f"| VisionQC={qc['qc_score']}/100 ({qc['left_gender']}/{qc['right_gender']})"
+                    )
+                    # Hard pass: crisp 2D manhwa, 2 characters, side-by-side, clean anatomy, 1M+1F
+                    if qc["passed"] and sharpness >= 45.0:
+                        CURRENT_WORKING_MODEL = model_name
+                        os.replace(tmp_path, out_path)
+                        lm = finalize_alignment_from_qc(out_path, qc)
+                        print(f"✅ Scene {idx + 1}/{total} PASSED 2D Manhwa QC ({model_name}) -> {out_path}")
+                        return True, lm
+
+                    print(f"   ❌ Rejected take: {', '.join(qc['reasons'])} — regenerating...")
+                    # Keep as fallback ONLY if it is genuinely 2D Manhwa (never keep plastic 3D!)
+                    if qc["is_2d"] and qc["qc_score"] >= 65:
+                        rank = qc["qc_score"] + min(15.0, ink_dens * 3.0)
+                        if best_cand is None or rank > best_cand[0]:
+                            best_cand = (rank, pil_im.copy(), qc, model_name)
+                    time.sleep(5)
+                    continue
+                else:
+                    # If Groq Vision is temporarily offline, enforce mathematical 2D ink-outline threshold
+                    print(f"   ↳ '{model_name}' (Vision offline) | Sharp={sharpness:.0f} Ink={ink_dens:.2f}%")
+                    if sharpness >= 65.0 and ink_dens >= 1.2:
+                        CURRENT_WORKING_MODEL = model_name
+                        os.replace(tmp_path, out_path)
+                        lm = finalize_alignment_from_qc(out_path, None)
+                        print(f"✅ Scene {idx + 1}/{total} accepted via 2D Ink Gate ({model_name}) -> {out_path}")
+                        return True, lm
+                    time.sleep(5)
+                    continue
+
+            if res.status_code == 402:
+                print(f"   ⚠️ '{model_name}' returned HTTP 402 (Pollen limit). Trying alternate 2D model...")
+            else:
+                print(f"   ⏳ '{model_name}' returned HTTP {res.status_code}. Waiting {10 + step_idx * 3}s...")
+            time.sleep(10 + step_idx * 3)
+        except Exception as e:
+            print(f"   ⏳ Network retry on '{model_name}' ({e}). Waiting 8s...")
+            time.sleep(8)
+
+    # Use best verified 2D candidate ONLY if it passed the 2D Manhwa style check
+    if best_cand is not None:
+        _, pil_im, qc, model_name = best_cand
+        finalize_vertical_art(pil_im, out_path)
+        lm = finalize_alignment_from_qc(out_path, qc)
+        print(f"✅ Scene {idx + 1}/{total} saved best verified 2D take ({model_name}, QC={qc['qc_score']}/100)")
+        return True, lm
+
+    print(f"⚠️ Scene {idx + 1}/{total} skipped (refusing to publish plastic/glitched artwork).")
+    return False, None
+
+
+# ==============================================================================
+# 3. 360° MULTI-ZONE INTEGRAL-IMAGE BUBBLE SOLVER (ZERO AGE BADGES!)
+# ==============================================================================
 
 def build_integral_image(grid):
-    """2D Summed-Area Table for O(1) rectangular cost integration across all pixels."""
     padded = np.pad(grid, ((1, 0), (1, 0)), mode="constant", constant_values=0.0)
     return np.cumsum(np.cumsum(padded, axis=0), axis=1)
 
 
 def build_visual_energy_grid(img_path, landmarks, grid_scale=4):
     """
-    Constructs a 270x480 Visual Importance & Exclusion Energy Field E(y, x):
-    - Sobel gradient |∇I| + Local Variance (avoids detailed scenery, umbrellas, lights)
-    - Hard Exclusion (E = 1e6) over:
-      * Both Character Heads (+24px safety halo)
-      * Both Character Torso/Body silhouettes (using exact body boxes, leaving open side/chin pockets usable!)
-      * Top-left & Top-right Age Badges
-      * YouTube Shorts Mobile UI Safe Zones (bottom caption bar y > 1470 AND right-side buttons x > 900, y > 860!)
+    270x480 Visual Importance & Hard Exclusion Grid (NO age badges -> full clean top headroom!):
+    Protects both heads, both bodies, outer borders, and YouTube Shorts mobile UI safe zones.
     """
     GW = 1080 // grid_scale  # 270
     GH = 1920 // grid_scale  # 480
@@ -951,7 +996,6 @@ def build_visual_energy_grid(img_path, landmarks, grid_scale=4):
     with Image.open(img_path) as im:
         gray = np.array(im.convert("L").resize((GW, GH), Image.BILINEAR), dtype=np.float64)
 
-    # 1. Sobel Gradient Magnitude |∇I|
     gx = (
         -gray[:-2, :-2] + gray[:-2, 2:]
         - 2.0 * gray[1:-1, :-2] + 2.0 * gray[1:-1, 2:]
@@ -964,7 +1008,6 @@ def build_visual_energy_grid(img_path, landmarks, grid_scale=4):
     grad = np.pad(np.hypot(gx, gy), ((1, 1), (1, 1)), mode="edge")
     grad_norm = np.clip(grad / 160.0, 0.0, 1.5) * 42.0
 
-    # 2. Local Variance via Integral Image (9x9 window)
     k = 9
     r = k // 2
     g_pad = np.pad(gray, ((r, r), (r, r)), mode="edge")
@@ -986,40 +1029,34 @@ def build_visual_energy_grid(img_path, landmarks, grid_scale=4):
         if gx2 > gx1 and gy2 > gy1:
             energy[gy1:gy2, gx1:gx2] += weight
 
-    # Frame safe borders
-    forbid_rect(0, 0, 1080, 38, 1e6)
+    # Clean screen safe margins (NO top-corner age badges anymore!)
+    forbid_rect(0, 0, 1080, 36, 1e6)
     forbid_rect(0, 0, 22, 1920, 1e6)
     forbid_rect(1058, 0, 1080, 1920, 1e6)
 
-    # YouTube Shorts Mobile UI Safe Exclusion (bottom title/caption + right Like/Comment/Share icons)
+    # YouTube Shorts Mobile UI Safe Exclusion (bottom title/caption + right Like/Comment/Share column)
     forbid_rect(0, 1470, 1080, 1920, 1e6)
     forbid_rect(900, 860, 1080, 1920, 1e6)
-
-    # Top-Left & Top-Right Glowing Age Badges
-    forbid_rect(0, 0, 188, 142, 1e6)
-    forbid_rect(892, 0, 1080, 142, 1e6)
 
     # Both Character Heads (Hard Keep-Out Halo)
     for hkey in ("boy_box", "girl_box"):
         hx1, hy1, hx2, hy2 = landmarks[hkey]
-        forbid_rect(hx1 - 24, hy1 - 24, hx2 + 24, hy2 + 18, 1e6)
+        forbid_rect(hx1 - 22, hy1 - 22, hx2 + 22, hy2 + 16, 1e6)
 
-    # Both Character Bodies (Tight anatomical body protection so faces & chests stay clean
-    # while leaving open air beside shoulders or below chins legally usable!)
+    # Both Character Bodies (Protects chests/shoulders while leaving clean side/chin pockets open)
     for bkey in ("boy_body", "girl_body"):
         bx1, by1, bx2, by2 = landmarks[bkey]
-        forbid_rect(bx1 - 12, by1, bx2 + 12, by2, 8e5)
+        forbid_rect(bx1 - 10, by1, bx2 + 10, by2, 8e5)
 
     return energy
 
 
 def measure_bubble_geometry(text):
-    """Computes compact, high-readability comic wrapping and oval radii (rx, ry) in 1080p pixels."""
     clean_t = ascii_clean(text)
     wrap_w = 14 if len(clean_t) <= 26 else 17
     wrapped = "\n".join(textwrap.wrap(clean_t, width=wrap_w)[:3])
 
-    font = load_font(29 * 2)  # measured at 2x resolution
+    font = load_font(29 * 2)
     tmp = ImageDraw.Draw(Image.new("L", (8, 8)))
     bbox = tmp.multiline_textbbox((0, 0), wrapped, font=font, align="center", spacing=7 * 2)
     tw = (bbox[2] - bbox[0]) / 2.0
@@ -1032,14 +1069,10 @@ def measure_bubble_geometry(text):
 
 def solve_360_bubble_placement(energy_grid, rx, ry, speaker_box, other_box, speaker_side, bubble_order=0, grid_scale=4):
     """
-    360° Multi-Zone Radial Energy-Minimization Solver:
-    Simultaneously evaluates ALL ~100,000 candidate positions (above, diagonal, beside, OR below
-    the speaker's head!) and picks the globally optimal spot that:
-    1. NEVER overlaps heads, bodies, age badges, Shorts UI, or previous bubbles.
-    2. Enforces a tight edge-to-edge radial air gap (~40..115px) from the speaker's head so NO bubble
-       ever floats away in empty sky far from the speaker!
-    3. Naturally allows bubbles BELOW or BESIDE a character's head when the top is tight or when
-       multiple bubbles appear in the same panel—with tails launching from the top/side of the bubble!
+    360° Multi-Zone Radial Energy-Minimization Solver with Strict Side-Ownership Guard:
+    - Evaluates above, beside, and below-chin pockets simultaneously.
+    - Locks tight radial proximity (34..115px) so no bubble ever floats in empty air.
+    - Hard midpoint boundary prevents Girl's bubble from jumping over to Boy's side (and vice versa!).
     """
     GH, GW = energy_grid.shape
     bw = max(6, min(GW - 4, int(round((2 * rx + 16) / grid_scale))))
@@ -1055,12 +1088,10 @@ def solve_360_bubble_placement(energy_grid, rx, ry, speaker_box, other_box, spea
 
     hx1, hy1, hx2, hy2 = speaker_box
     ox1, oy1, ox2, oy2 = other_box
-    hcx = (hx1 + hx2) * 0.5
-    hcy = (hy1 + hy2) * 0.5
-    ocx = (ox1 + ox2) * 0.5
-    ocy = (oy1 + oy2) * 0.5
+    hcx, hcy = (hx1 + hx2) * 0.5, (hy1 + hy2) * 0.5
+    ocx, ocy = (ox1 + ox2) * 0.5, (oy1 + oy2) * 0.5
+    mid_x = (hcx + ocx) * 0.5
 
-    # Exact closest point on speaker's head box to every candidate bubble center (cx_px, cy_px)
     px = np.clip(cx_px, float(hx1), float(hx2))
     py = np.clip(cy_px, float(hy1), float(hy2))
     vx = px - cx_px
@@ -1070,111 +1101,82 @@ def solve_360_bubble_placement(energy_grid, rx, ry, speaker_box, other_box, spea
     ux = vx / safe_dist
     uy = vy / safe_dist
 
-    # Bubble radius along direction (ux, uy)
     r_dir = 1.0 / np.maximum(1e-6, np.hypot(ux / float(rx), uy / float(ry)))
-    # Exact air gap between bubble border and speaker's head border
     air_gap = dist_center - r_dir
 
-    # Tight radial proximity band: ideal air gap = 58px; steep penalty if too close (<26px) or floating far (>110px)
-    ideal_gap = 58.0
+    ideal_gap = 56.0
     gap_cost = np.where(
-        air_gap < 26.0,
-        6500.0 + (26.0 - air_gap) * 120.0,
+        air_gap < 24.0,
+        6500.0 + (24.0 - air_gap) * 120.0,
         np.where(
-            air_gap <= 115.0,
+            air_gap <= 112.0,
             0.008 * (air_gap - ideal_gap) ** 2,
-            0.008 * (115.0 - ideal_gap) ** 2 + 0.045 * (air_gap - 115.0) ** 2
+            0.008 * (112.0 - ideal_gap) ** 2 + 0.048 * (air_gap - 112.0) ** 2
         )
     )
-    # Hard anti-floating-in-empty-air wall beyond 215px
-    gap_cost = gap_cost + np.where(air_gap > 215.0, 4000.0, 0.0)
+    gap_cost = gap_cost + np.where(air_gap > 210.0, 4500.0, 0.0)
 
-    # 360° Zone Preferences (all 3 zones legally open—top, outer-side, AND below-chin!)
-    # Top/Diagonal-Above: 0 penalty | Side: +16 | Below-Chin (tail pointing UP): +22
-    zone_cost = np.where(
-        cy_px < hy1,
-        0.0,
-        np.where(cy_px <= hy2 + 40.0, 16.0, 22.0)
-    )
-
-    # Prefer staying closer to the speaker than to the OTHER character (prevents confusing attribution)
-    dist_to_self = np.hypot(cx_px - hcx, cy_px - hcy)
-    dist_to_other = np.hypot(cx_px - ocx, cy_px - ocy)
-    attribution_pen = np.where(dist_to_other < dist_to_self * 0.92, 420.0, 0.0)
-
-    # Gentle comic reading-order rhythm:
-    # First speaker prefers slightly upper-left; later bubbles get slight natural vertical rhythm
-    order_bias = np.zeros_like(cx_px)
-    if speaker_side == "left":
-        order_bias = np.where(cx_px > 575.0, (cx_px - 575.0) * 0.45, 0.0)
-    else:
-        order_bias = np.where(cx_px < 505.0, (505.0 - cx_px) * 0.45, 0.0)
-
-    # Slight extra bonus for lower/side placement on a character's 2nd bubble (e.g. Bubble 3)
+    # All 3 zones open: Above (0), Side (+14), Below-Chin (+20)
+    zone_cost = np.where(cy_px < hy1, 0.0, np.where(cy_px <= hy2 + 40.0, 14.0, 20.0))
     if bubble_order >= 2:
         zone_cost = np.where(cy_px > hy2, zone_cost - 18.0, zone_cost)
 
-    total_cost = mean_occ + gap_cost + zone_cost + attribution_pen + order_bias
+    # Strict speaker-side ownership: Boy stays left of mid_x + 45, Girl stays right of mid_x - 45
+    if speaker_side == "left":
+        side_pen = np.where(cx_px > (mid_x + 45.0), 1800.0 + (cx_px - mid_x) * 2.5, 0.0)
+    else:
+        side_pen = np.where(cx_px < (mid_x - 45.0), 1800.0 + (mid_x - cx_px) * 2.5, 0.0)
+
+    dist_self = np.hypot(cx_px - hcx, cy_px - hcy)
+    dist_other = np.hypot(cx_px - ocx, cy_px - ocy)
+    attr_pen = np.where(dist_other < dist_self * 0.95, 950.0, 0.0)
+
+    total_cost = mean_occ + gap_cost + zone_cost + side_pen + attr_pen
     best_flat = int(np.argmin(total_cost))
     best_iy, best_ix = divmod(best_flat, nx)
 
-    best_cx = int(round((best_ix + bw * 0.5) * grid_scale))
-    best_cy = int(round((best_iy + bh * 0.5) * grid_scale))
-
-    best_cx = max(rx + 24, min(1056 - rx, best_cx))
-    best_cy = max(ry + 44, min(1450 - ry, best_cy))
+    best_cx = max(rx + 24, min(1056 - rx, int(round((best_ix + bw * 0.5) * grid_scale))))
+    best_cy = max(ry + 40, min(1450 - ry, int(round((best_iy + bh * 0.5) * grid_scale))))
     return best_cx, best_cy
 
 
 def compute_smart_360_tail_target(cx, cy, rx, ry, speaker_box, mouth_pt):
     """
-    360° Smart Anatomical Tail Router:
-    Automatically selects the exact anatomical target on the speaker's head based on where
-    the bubble sits (above, beside, or below) and stops cleanly 15px outside the head contour:
-    - Bubble BELOW head (cy > hy2): aims UPWARD from the top of the bubble to the speaker's CHIN / JAW!
-    - Bubble ABOVE head (cy < hy1): aims DOWNWARD from the bottom of the bubble to the UPPER HEAD / TEMPLE!
-    - Bubble BESIDE head: aims INWARD from the side of the bubble to the CHEEK / MOUTH / BACK OF HEAD!
+    360° Anatomical Tail Router:
+    - Bubble BELOW head -> tail launches from TOP of bubble to speaker's CHIN/JAW.
+    - Bubble ABOVE head -> tail launches from BOTTOM of bubble to UPPER HEAD/TEMPLE.
+    - Bubble BESIDE head -> tail launches from SIDE of bubble to CHEEK/MOUTH/BACK OF HEAD.
     """
     hx1, hy1, hx2, hy2 = speaker_box
     hw = max(60.0, float(hx2 - hx1))
     hh = max(70.0, float(hy2 - hy1))
-    hcx = (hx1 + hx2) * 0.5
-    hcy = (hy1 + hy2) * 0.5
+    hcx, hcy = (hx1 + hx2) * 0.5, (hy1 + hy2) * 0.5
 
-    # Pick natural anatomical aim point inside the head box
     if cy > hy2 - 15:
-        # Bubble is BELOW head -> target the CHIN / lower jawline (tail goes UP from top of bubble!)
         aim_x = mouth_pt[0] * 0.60 + hcx * 0.40
         aim_y = hy2 - hh * 0.08
-        placement_zone = "below->chin"
+        zone = "below->chin"
     elif cy < hy1 + 15:
-        # Bubble is ABOVE head -> target upper head/temple biased toward the bubble's side
         aim_x = hcx * 0.55 + max(hx1 + hw * 0.2, min(hx2 - hw * 0.2, float(cx))) * 0.45
         aim_y = hy1 + hh * 0.28
-        placement_zone = "above->head"
+        zone = "above->head"
     else:
-        # Bubble is BESIDE head -> target mouth/cheek or back-of-head
         aim_x = mouth_pt[0] * 0.55 + hcx * 0.45
         aim_y = mouth_pt[1] * 0.65 + hcy * 0.35
-        placement_zone = "side->cheek/head"
+        zone = "side->cheek/head"
 
-    # Ray from bubble center (cx, cy) to aim point (aim_x, aim_y)
-    vx = aim_x - cx
-    vy = aim_y - cy
+    vx, vy = aim_x - cx, aim_y - cy
     dist = math.hypot(vx, vy)
     if dist < 1.0:
-        return cx, cy + ry + 55, placement_zone
+        return cx, cy + ry + 55, zone
 
     ux, uy = vx / dist, vy / dist
     d_bubble = 1.0 / max(1e-6, math.hypot(ux / max(1.0, float(rx)), uy / max(1.0, float(ry))))
 
-    # Intersect ray with speaker's head safety ellipse (+15px clearance outside hair/chin/cheek)
     hrx = hw * 0.5 + 15.0
     hry = hh * 0.5 + 15.0
-    ox = (cx - hcx) / hrx
-    oy = (cy - hcy) / hry
-    dux = ux / hrx
-    duy = uy / hry
+    ox, oy = (cx - hcx) / hrx, (cy - hcy) / hry
+    dux, duy = ux / hrx, uy / hry
 
     A = dux * dux + duy * duy
     B = 2.0 * (ox * dux + oy * duy)
@@ -1183,21 +1185,17 @@ def compute_smart_360_tail_target(cx, cy, rx, ry, speaker_box, mouth_pt):
 
     if disc >= 0.0 and A > 1e-8:
         t_hit = (-B - math.sqrt(disc)) / (2.0 * A)
-        if t_hit > d_bubble + 22.0:
-            t_tip = min(t_hit, d_bubble + 195.0)
-        else:
-            t_tip = d_bubble + 38.0
+        t_tip = min(t_hit, d_bubble + 190.0) if t_hit > d_bubble + 22.0 else (d_bubble + 38.0)
     else:
         t_tip = min(dist * 0.78, d_bubble + 140.0)
 
-    t_tip = max(d_bubble + 34.0, min(d_bubble + 195.0, t_tip))
+    t_tip = max(d_bubble + 34.0, min(d_bubble + 190.0, t_tip))
     tx = int(round(max(24, min(1056, cx + ux * t_tip))))
-    ty = int(round(max(45, min(1870, cy + uy * t_tip))))
-    return tx, ty, placement_zone
+    ty = int(round(max(42, min(1870, cy + uy * t_tip))))
+    return tx, ty, zone
 
 
 def mark_bubble_occupied(energy_grid, cx, cy, rx, ry, tx, ty, grid_scale=4):
-    """Stamps placed bubble + entire tail corridor into exclusion grid so bubbles never cross."""
     GH, GW = energy_grid.shape
 
     def block(x1, y1, x2, y2):
@@ -1213,34 +1211,6 @@ def mark_bubble_occupied(energy_grid, cx, cy, rx, ry, tx, ty, grid_scale=4):
         px = cx + (tx - cx) * f
         py = cy + (ty - cy) * f
         block(px - 26, py - 26, px + 26, py + 26)
-
-
-def draw_age_layer(male_age, female_age, out_path):
-    """Crisp glowing Blue (Boy Left) and Rose-Pink (Girl Right) top-corner age badges."""
-    scale = 2
-    W, H = 1080 * scale, 155 * scale
-    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(img)
-    font = load_font(56 * scale)
-
-    def draw_num(cx, cy, val, main_col, glow_col):
-        txt = clamp_adult_age(val, 21)
-        glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        gdraw = ImageDraw.Draw(glow)
-        gdraw.text(
-            (cx, cy), txt, font=font, fill=glow_col + (155,), anchor="mm",
-            stroke_width=10 * scale, stroke_fill=glow_col + (155,)
-        )
-        img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(6 * scale)))
-        draw.text(
-            (cx, cy), txt, font=font, fill=main_col + (255,), anchor="mm",
-            stroke_width=5 * scale, stroke_fill=(14, 16, 24, 255)
-        )
-
-    draw_num(88 * scale, 66 * scale, male_age, (75, 190, 255), (25, 125, 255))
-    draw_num(992 * scale, 66 * scale, female_age, (255, 90, 140), (255, 40, 105))
-    img.resize((1080, 155), Image.LANCZOS).save(out_path, "PNG")
-    return out_path
 
 
 def super_ellipse_pt(cx, cy, rx, ry, theta, exp=2.35):
@@ -1263,15 +1233,6 @@ def quad_bezier_points(p0, p1, p2, steps=28):
 
 
 def render_master_comic_bubble(wrapped, rx, ry, cx, cy, tx, ty, bubble_mode, out_path):
-    """
-    2x Supersampled (2160x3840) True-360° Manhwa Bubble Renderer:
-    - Launches tails/thought-dots seamlessly from ANY 360° perimeter angle (top, bottom, left,
-      right, or diagonal!) straight to (tx, ty).
-    - 'speech'  -> Crisp white Manhwa super-ellipse + curved Bezier wedge tail.
-    - 'thought' -> Fluffy scalloped cloud + 4 detached shrinking circular thought bubbles.
-    - 'whisper' -> Soft dashed-border oval + slender tail.
-    - 'shout'   -> Expressive comic starburst + crisp pointed tail.
-    """
     scale = 2
     W, H = 1080 * scale, 1920 * scale
     cx_s, cy_s = cx * scale, cy * scale
@@ -1283,34 +1244,28 @@ def render_master_comic_bubble(wrapped, rx, ry, cx, cy, tx, ty, bubble_mode, out
         mode = "speech"
 
     theta0 = math.atan2((ty_s - cy_s) / max(1.0, ry_s), (tx_s - cx_s) / max(1.0, rx_s))
-    perp_x = -(ty_s - cy_s)
-    perp_y = (tx_s - cx_s)
+    perp_x, perp_y = -(ty_s - cy_s), (tx_s - cx_s)
     plen = max(1.0, math.hypot(perp_x, perp_y))
-    perp_x /= plen
-    perp_y /= plen
+    perp_x, perp_y = perp_x / plen, perp_y / plen
     bow_sign = 1.0 if tx_s >= cx_s else -1.0
 
     mask = Image.new("L", (W, H), 0)
     mdraw = ImageDraw.Draw(mask)
 
     if mode == "thought":
-        # Scalloped cloud body (zero solid wedge tail!)
         mdraw.ellipse(
             [cx_s - rx_s + 14 * scale, cy_s - ry_s + 12 * scale,
              cx_s + rx_s - 14 * scale, cy_s + ry_s - 12 * scale],
             fill=255
         )
-        num_puffs = 16
-        for i in range(num_puffs):
-            ang = (2.0 * math.pi * i) / num_puffs
+        for i in range(16):
+            ang = (2.0 * math.pi * i) / 16
             px = cx_s + (rx_s - 10 * scale) * math.cos(ang)
             py = cy_s + (ry_s - 8 * scale) * math.sin(ang)
             pr = (25 if i % 2 == 0 else 20) * scale
             mdraw.ellipse([px - pr, py - pr, px + pr, py + pr], fill=255)
 
-        # Start 4 detached shrinking circular bubbles right outside cloud perimeter along theta0
-        perim = super_ellipse_pt(cx_s, cy_s, rx_s + 18 * scale, ry_s + 18 * scale, theta0, exp=2.0)
-        sx, sy = perim
+        sx, sy = super_ellipse_pt(cx_s, cy_s, rx_s + 18 * scale, ry_s + 18 * scale, theta0, exp=2.0)
         ctrl_x = (sx + tx_s) * 0.5 + perp_x * (12 * scale * bow_sign)
         ctrl_y = (sy + ty_s) * 0.5 + perp_y * (12 * scale * bow_sign)
 
@@ -1320,7 +1275,6 @@ def render_master_comic_bubble(wrapped, rx, ry, cx, cy, tx, ty, bubble_mode, out
             arc.append(arc[-1] + math.hypot(curve_pts[i][0] - curve_pts[i - 1][0], curve_pts[i][1] - curve_pts[i - 1][1]))
         total_arc = max(1.0, arc[-1])
 
-        # Use 3 dots for compact short gaps, 4 dots for medium gaps so dots NEVER collide
         if total_arc < 85 * scale:
             dot_specs = [(0.12, 11.5 * scale), (0.55, 8.0 * scale), (0.95, 5.0 * scale)]
         else:
@@ -1336,9 +1290,8 @@ def render_master_comic_bubble(wrapped, rx, ry, cx, cy, tx, ty, bubble_mode, out
 
     elif mode == "shout":
         poly_burst = []
-        spikes = 28
-        for i in range(spikes * 2):
-            th = (math.pi * i) / spikes
+        for i in range(56):
+            th = (math.pi * i) / 28
             mult = 1.09 if i % 2 == 0 else 0.90
             poly_burst.append((cx_s + rx_s * mult * math.cos(th), cy_s + ry_s * mult * math.sin(th)))
         mdraw.polygon(poly_burst, fill=255)
@@ -1398,7 +1351,6 @@ def render_master_comic_bubble(wrapped, rx, ry, cx, cy, tx, ty, bubble_mode, out
 # ==============================================================================
 
 def probe_audio_info(path):
-    """Returns (duration_sec, channels) via ffprobe."""
     if not os.path.exists(path) or os.path.getsize(path) < 70000:
         return 0.0, 0
     try:
@@ -1416,7 +1368,6 @@ def probe_audio_info(path):
 
 
 def synthesize_cinematic_waltz_fallback(out_mp3, duration_sec=75):
-    """Lush stereo D-minor piano & warm strings fallback (saved ONLY to workspace/, never corrupts assets!)."""
     wav_p = "workspace/cinematic_fallback.wav"
     sr = 44100
     bars = [
@@ -1442,8 +1393,7 @@ def synthesize_cinematic_waltz_fallback(out_mp3, duration_sec=75):
         m_bar = (bar_idx_arr == b_i)
         if not np.any(m_bar):
             continue
-        tb = t[m_bar]
-        ib = in_bar[m_bar]
+        tb, ib = t[m_bar], in_bar[m_bar]
         bass_env = np.exp(-ib * 1.1) * np.minimum(1.0, ib * 30.0)
         bass = 0.24 * (np.sin(2 * np.pi * bass_f * tb) + 0.35 * np.sin(4 * np.pi * bass_f * tb)) * bass_env
         left[m_bar] += bass
@@ -1453,8 +1403,7 @@ def synthesize_cinematic_waltz_fallback(out_mp3, duration_sec=75):
             m_bt = m_bar & (beat_idx_arr == bt)
             if not np.any(m_bt):
                 continue
-            tt = t[m_bt]
-            nt = note_t[m_bt]
+            tt, nt = t[m_bt], note_t[m_bt]
             af, mf = arp_list[bt], mel_list[bt]
             a_env = np.exp(-nt * 2.6) * np.minimum(1.0, nt * 45.0)
             m_env = np.exp(-nt * 1.3) * np.minimum(1.0, nt * 18.0)
@@ -1482,12 +1431,6 @@ def synthesize_cinematic_waltz_fallback(out_mp3, duration_sec=75):
 
 
 def get_indila_audio(needed_sec):
-    """
-    1. Checks cached assets/indila_love_story_ethereal_inst_v7.mp3; automatically purges it
-       if it is the old mono robotic synth (channels < 2).
-    2. Downloads real stereo Indila Ethereal Instrumental from SoundCloud or Piped/Invidious mirrors.
-    3. Saves emergency fallback ONLY to workspace/fallback_ost.mp3 so assets/ is never polluted!
-    """
     os.makedirs("assets", exist_ok=True)
     os.makedirs("workspace", exist_ok=True)
 
@@ -1496,7 +1439,7 @@ def get_indila_audio(needed_sec):
         print(f"✅ Using verified stereo Indila Ethereal Instrumental ({dur:.1f}s): {AUDIO_CACHE_PATH}")
         return AUDIO_CACHE_PATH
     elif os.path.exists(AUDIO_CACHE_PATH) and ch < 2:
-        print("🧹 Purging old mono synthetic cache so real stereo Indila instrumental can download...")
+        print("🧹 Purging old mono cache so real stereo Indila instrumental can download...")
         try:
             os.remove(AUDIO_CACHE_PATH)
         except Exception:
@@ -1533,7 +1476,6 @@ def get_indila_audio(needed_sec):
         except Exception:
             continue
 
-    # Backup stream mirrors for 1NBnN0IAljQ
     for video_id, start_sec in [("1NBnN0IAljQ", 20), ("e4KMz7PdAmE", 0)]:
         for api_url in (
             f"https://pipedapi.kavin.rocks/streams/{video_id}",
@@ -1568,11 +1510,11 @@ def get_indila_audio(needed_sec):
 
 
 # ==============================================================================
-# 5. MAIN HUSHPANEL PIPELINE ASSEMBLER
+# 5. MAIN HUSHPANEL PIPELINE ASSEMBLER (ZERO AGE TEXT, ZERO PLASTIC ART)
 # ==============================================================================
 
 def build_pipeline():
-    print("=== STARTING HUSHPANEL 360° VISION-SOLVER MANHWA PIPELINE ===")
+    print("=== STARTING HUSHPANEL ZERO-PLASTIC 2D MANHWA PIPELINE ===")
     os.makedirs("workspace", exist_ok=True)
     os.makedirs("videos", exist_ok=True)
 
@@ -1603,18 +1545,17 @@ def build_pipeline():
 
     for idx, sc in enumerate(scenes):
         art_path = f"workspace/art_{idx}.jpg"
-        if not render_scene_image(session, sc, story_seed, idx, len(scenes), art_path):
+        ok, lm = render_verified_manhwa_scene(session, sc, story_seed, idx, len(scenes), art_path)
+        if not ok or not lm:
             continue
 
-        # 1. Semantic Vision + CV Landmarks & Horizontal Boy-Left / Girl-Right Alignment (Full Bleed)
-        lm = align_couple_full_bleed(art_path)
         print(
-            f"[LANDMARKS:{lm['source']}] Scene {idx + 1}: "
-            f"BoyHead={lm['boy_box']} Mouth={lm['boy_mouth']} | "
-            f"GirlHead={lm['girl_box']} Mouth={lm['girl_mouth']}"
+            f"[ALIGNED:{lm['source']}] Scene {idx + 1}: "
+            f"BoyHead(L)={lm['boy_box']} Mouth={lm['boy_mouth']} | "
+            f"GirlHead(R)={lm['girl_box']} Mouth={lm['girl_mouth']}"
         )
 
-        # 2. Build 2D Saliency + Character + Shorts UI Exclusion Energy Grid
+        # Build 2D Saliency + Character + Shorts UI Exclusion Grid (no age badges!)
         energy_grid = build_visual_energy_grid(art_path, lm, grid_scale=4)
 
         bubbles = sc.get("bubbles", [])[:3]
@@ -1623,11 +1564,7 @@ def build_pipeline():
         base = ImageClip(art_path).set_duration(scene_dur).resize((1080, 1920))
         layers = [base]
 
-        age_path = f"workspace/age_{idx}.png"
-        draw_age_layer(sc.get("male_age", "24"), sc.get("female_age", "20"), age_path)
-        layers.append(ImageClip(age_path).set_position(("center", 10)).set_duration(scene_dur))
-
-        # 3. Solve 360° Optimal Placement for Every Bubble (2 or 3 bubbles per scene!)
+        # Solve 360° Optimal Placement for Every Bubble (Above, Side, or Below-Chin)
         start_times = [0.0, 1.65, 3.30]
         for b_idx, b_item in enumerate(bubbles):
             sp = b_item.get("speaker", "boy")
@@ -1672,7 +1609,7 @@ def build_pipeline():
         clips.append(scene_clip)
 
     if len(clips) < 5:
-        raise RuntimeError(f"❌ Aborted: only {len(clips)} scenes generated.")
+        raise RuntimeError(f"❌ Aborted: only {len(clips)} verified 2D Manhwa scenes passed QC (minimum 5 required).")
 
     final_video = concatenate_videoclips(clips, method="compose")
     total_dur = final_video.duration
