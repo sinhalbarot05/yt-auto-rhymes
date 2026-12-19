@@ -1,6 +1,5 @@
 {
   "used_titles": [
-    "Soaked in Regret 💧🌧️ #Shorts #manhwa #lovestory",
     "Drenched In Regret 🌧️💔 #Shorts #manhwa #lovestory",
     "The Signature We Erased 📄❌❤️ #Shorts #manhwa #lovestory",
     "The Lie In The Aroma ☕💔 #Shorts #manhwa #lovestory",
@@ -24,7 +23,8 @@
     "Left Behind, Found Whole 🌧️💍 #Shorts #manhwa #lovestory",
     "Across Time, Still You 🕰️💖 #Shorts #manhwa #lovestory",
     "Sketching Your Shadow 🌸 🎨 #Shorts #manhwa #lovestory",
-    "Bound By Infinite Echoes 🕰️❤️ #Shorts #manhwa #lovestory"
+    "Bound By Infinite Echoes 🕰️❤️ #Shorts #manhwa #lovestory",
+    "Tearing The Contract 💔📄 #Shorts #manhwa #lovestory"
   ],
   "used_archetypes": [
     "Secret Identity Crush: Academic rivals by day who don't realize they are anonymous late-night texting confidants",
@@ -50,20 +50,6 @@
     "Contract Marriage to Real Devotion: Married on paper with a rule to never fall in love; when she hands him divorce papers thinking he loves someone else, he tears them up in the rain"
   ],
   "used_dialogues": [
-    "I would wait through any era.",
-    "You really are the same.",
-    "Forever is just one long day.",
-    "I finally found my way home.",
-    "Next life, I find you faster.",
-    "No waiting. I am right here.",
-    "Her fingers tremble when he ignores her.",
-    "Sorry, just studying hard, really.",
-    "I see your pain, Chaewon.",
-    "He noticed? No one else did.",
-    "Your smile is a masterpiece.",
-    "Why does this feel so real?",
-    "Stop making yourself smaller for him!",
-    "He is fighting my battle alone.",
     "These pages are all about you.",
     "Siwoo, why only me?",
     "I cannot hide my heart anymore.",
@@ -79,22 +65,35 @@
     "Do not sleep before you wake up.",
     "I have waited eternally for you.",
     "Time cannot sever our shared bond.",
-    "Only you complete my fractured existence."
+    "Only you complete my fractured existence.",
+    "Read the terms. Sign here.",
+    "Just business. No feelings allowed.",
+    "Keep your distance. Remember the rules.",
+    "His hand is shaking slightly.",
+    "You barely look at me, Kael.",
+    "I can't breathe near you.",
+    "We are ending this arrangement now.",
+    "Why does this hurt so much?",
+    "I refuse to let you go!",
+    "You never wanted to leave.",
+    "The contract is worthless to me.",
+    "I am burning the divorce papers.",
+    "He is tearing them in half.",
+    "Stay with me. Please, Elina."
   ],
   "total_videos": 21,
   "used_plots": [
-    "Overworked young CEO pretends to hate coffee breaks just to talk to the shy bakery owner across the street every morning",
     "Two commuters on the 7 AM subway train share an umbrella during a thunderstorm and become soulmates",
     "Bodyguard hired to protect an adult heiress breaks his own strict rules when she cries alone under night fireworks",
     "Separated childhood friends reunite in college when she recognizes the red ribbon still tied on his wrist",
     "Uncherished fiancée left in the rain on her birthday is rescued and treasured by her fiancé's older brother",
     "love story which is beyond birth and time",
     "Quiet university art prodigy secretly sketches the woman ignored by her crush, winning her heart under cherry blossoms",
-    "love story which is beyond birth and time"
+    "love story which is beyond birth and time",
+    "Contract marriage couple with a strict no-love rule fall deeply in love when he tears up the divorce papers"
   ],
-  "total_runs": 61,
+  "total_runs": 62,
   "used_couples": [
-    "Junho&Hana",
     "Jihan&Sera",
     "Seojun&Eunbi",
     "Minjae&Sooyeon",
@@ -103,6 +102,7 @@
     "Doyun&Haerin",
     "Kyung&Bora",
     "Siwoo&Chaewon",
-    "Jaehyun&Mina"
+    "Jaehyun&Mina",
+    "Kael&Elina"
   ]
 }
