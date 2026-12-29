@@ -1,6 +1,5 @@
 {
   "used_titles": [
-    "The Neighbor's Heartbeat 🌧️💍 #Shorts #manhwa #lovestory",
     "Five Years to Love You Again 🕰️❤️ #Shorts #manhwa #lovestory",
     "The Wrist That Remembered You 🎀 #Shorts #manhwa #lovestory",
     "The Bodyguard’s Forbidden Heartbreak 🎆💔 #Shorts #manhwa #lovestory",
@@ -24,7 +23,8 @@
     "Thunder & Transit 💜🌧️ #Shorts #manhwa #lovestory",
     "Cherry Blossom Confession 🎨🌸💔 #Shorts #manhwa #lovestory",
     "Next Door Heartbreak & Rain 🌧️💍 #Shorts #manhwa #lovestory",
-    "Torn Paper, Whole Heart 📄🔥 #Shorts #manhwa #lovestory"
+    "Torn Paper, Whole Heart 📄🔥 #Shorts #manhwa #lovestory",
+    "The CEO's Morning Lie ☕🏢 #Shorts #manhwa #lovestory"
   ],
   "used_archetypes": [
     "Secret Identity Crush: Academic rivals by day who don't realize they are anonymous late-night texting confidants",
@@ -50,19 +50,6 @@
     "Contract Marriage to Real Devotion: Married on paper with a rule to never fall in love; when she hands him divorce papers thinking he loves someone else, he tears them up in the rain"
   ],
   "used_dialogues": [
-    "You always drew me beautifully.",
-    "And now I must speak.",
-    "I felt invisible when you smiled.",
-    "My crush never saw me clearly.",
-    "You left your tray in the sink.",
-    "I hate his perfectly aligned spine.",
-    "Your notes are impossibly organized.",
-    "Efficiency is a lifestyle, Haerin.",
-    "Stop smiling at that professor.",
-    "Why does his jealousy sting so much?",
-    "I need to tell you something.",
-    "The rain hides my trembling hands.",
-    "You are my only quiet place.",
     "I waited for years, Doyun.",
     "Every bicker was just fighting for you.",
     "Promise to stay next door forever.",
@@ -79,22 +66,34 @@
     "This contract is worthless garbage.",
     "He tore it to pieces.",
     "I thought you wanted out.",
-    "I only wanted you."
+    "I only wanted you.",
+    "I hate wasting time on coffee.",
+    "He lies to see me.",
+    "You only stay for the croissant.",
+    "I stay because she smiles.",
+    "This coffee is actually terrible.",
+    "He drank every drop today.",
+    "Business is so tough, isn't it?",
+    "Only when you are not here.",
+    "I have a meeting in five.",
+    "He always has a meeting.",
+    "I am leaving now, goodbye.",
+    "His hand trembled on the door.",
+    "Please do not let me go."
   ],
   "total_videos": 21,
   "used_plots": [
-    "University next-door neighbours grow from bickering rivals into a rainy rooftop confession and marriage proposal",
     "Uncherished fiancée left in the rain on her birthday is rescued and treasured by her fiancé's older brother",
     "Separated childhood friends reunite in college when she recognizes the red ribbon still tied on his wrist",
     "Bodyguard hired to protect an adult heiress breaks his own strict rules when she cries alone under night fireworks",
     "Two commuters on the 7 AM subway train share an umbrella during a thunderstorm and become soulmates",
     "Quiet university art prodigy secretly sketches the woman ignored by her crush, winning her heart under cherry blossoms",
     "University next-door neighbours grow from bickering rivals into a rainy rooftop confession and marriage proposal",
-    "Contract marriage couple with a strict no-love rule fall deeply in love when he tears up the divorce papers"
+    "Contract marriage couple with a strict no-love rule fall deeply in love when he tears up the divorce papers",
+    "Overworked young CEO pretends to hate coffee breaks just to talk to the shy bakery owner across the street every morning"
   ],
-  "total_runs": 71,
+  "total_runs": 72,
   "used_couples": [
-    "Kael&Elina",
     "Junho&Hana",
     "Eunwoo&Jisoo",
     "Taeoh&Lina",
@@ -103,6 +102,7 @@
     "Jihan&Sera",
     "Hyunjin&Nari",
     "Doyun&Haerin",
-    "Kyung&Bora"
+    "Kyung&Bora",
+    "Jaehyun&Mina"
   ]
 }
